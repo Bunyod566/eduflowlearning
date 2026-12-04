@@ -1042,7 +1042,7 @@ function parseRoute() {
     let arg = parts.slice(1).join('/');
     try { arg = decodeURIComponent(arg); } catch (e) { }
     const view = ROUTE_NAMES[parts[0]];
-    return { view: view === undefined ? 'home' : view, arg };
+    return { view: view === undefined ? 'notfound' : view, arg: view === undefined ? location.hash.replace(/^#/, '') : arg };
 }
 function routeString(view, param) {
     const name = view === 'home' ? '' : view === 'details' ? 'course' : view;
@@ -1968,7 +1968,28 @@ function renderView(view, param = null) {
     else if (view === 'contact') renderContact(content);
     else if (view === 'payment') renderPaymentPage(content);
     else if (view === 'shop') renderShop(content);
+    else if (view === 'notfound') renderNotFound(content, param);
 
+}
+
+// Noto'g'ri manzil yoki yo'q kurs: 404 sahifasi
+let notFoundPath = '';
+function renderNotFound(container, path) {
+    if (typeof path === 'string' && path) notFoundPath = path;
+    const p = String(notFoundPath || location.hash.replace(/^#/, '') || '/');
+    container.innerHTML = `
+        <div class="py-16 max-w-3xl mx-auto grid md:grid-cols-[1fr_15rem] gap-10 items-center">
+            <div>
+                <p class="text-lg"><b class="text-gray-900 dark:text-white">404.</b> <span class="text-gray-500 dark:text-gray-400">Bu xato.</span></p>
+                <p class="mt-3 text-gray-800 dark:text-gray-200"><span>So'ralgan</span> <b translate="no" class="break-all">${escapeHtml(p.length > 80 ? p.slice(0, 80) + '…' : p)}</b> <span>manzili EduFlow'da topilmadi.</span> <span class="text-gray-500 dark:text-gray-400">Bor-yo'g'i shu.</span></p>
+                <p class="mt-3 text-gray-500 dark:text-gray-400">Havolani tekshirib ko'ring yoki bosh sahifaga qayting.</p>
+                <div class="flex flex-wrap gap-3 mt-6">
+                    <a href="#/" class="px-5 py-2.5 rounded-xl font-bold text-white bg-violet-600 hover:bg-violet-700">Bosh sahifa</a>
+                    <a href="#/catalog" class="px-5 py-2.5 rounded-xl font-bold text-violet-600 dark:text-violet-400 border-2 border-violet-500">Kurslar katalogi</a>
+                </div>
+            </div>
+            <div class="text-violet-600 dark:text-violet-400 w-full max-w-[15rem] mx-auto md:order-none order-first" aria-hidden="true"><svg viewBox="0 0 260 260" class="w-full h-auto"> <path fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M40 196 L118 182 L196 196 L196 214 L118 200 L40 214 Z"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M118 182 L118 200"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M52 192 L106 182 M52 200 L104 191 M130 182 L184 192 M132 191 L184 200"/> <path fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M150 150 L182 140 L190 166 L158 176 Z"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M160 154 L180 148 M163 161 L183 155"/> <path fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M64 140 L90 150 L82 174 L56 164 Z"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M67 151 L84 157"/> <path fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M78 92 L150 58 L210 96 L138 130 Z"/> <path fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M106 104 L106 128 Q144 150 178 122 L178 100"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M150 94 L196 108 L200 140"/> <path fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M192 138 L208 138 L212 160 L188 160 Z"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M194 160 L192 168 M200 160 L200 170 M206 160 L208 168"/> <path fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M30 118 L44 106 L80 150 L66 162 Z"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M66 162 L80 150 L84 170 Z"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M214 40 q10 -12 20 -2 q6 8 -6 14 q-6 3 -6 10 M222 72 l0 1"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M38 52 q8 -10 16 -2 q5 6 -4 11 q-5 2 -5 8 M45 78 l0 1"/> <path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M120 28 l0 12 M114 34 l12 0 M236 176 l0 10 M231 181 l10 0 M24 226 l0 8 M20 230 l8 0"/> </svg></div>
+        </div>`;
 }
 
 // Boshqa sahifaga o'tish (sahifa qayta yuklanmaydi). Xuddi shu sahifa bo'lsa, shunchaki yangilaydi.
@@ -1984,7 +2005,7 @@ function applyRoute() {
     const r = parseRoute();
     PAGE_VIEW = r.view; currentView = r.view;
     {
-        renderView(r.view, r.view === 'details' ? (parseInt(r.arg) || 1) : null);
+        renderView(r.view, r.view === 'details' ? (parseInt(r.arg) || 1) : r.view === 'notfound' ? r.arg : null);
         if (r.view === 'catalog' && r.arg && categories.includes(r.arg)) {
             const sel = document.getElementById('category-filter');
             if (sel) { sel.value = r.arg; filterCourses(); }
@@ -2003,7 +2024,7 @@ window.pageTitle = function (l) {
         return c ? c.title + ' - EduFlow' : null;
     }
     if (PAGE_VIEW === 'payment') return (payText[l] || payText.uz).resultTitle + ' - EduFlow';
-    const map = { catalog: t.navCatalog, pricing: t.navPricing, tasks: t.navTasks, contact: t.navContact, shop: 'Edu-Shop' };
+    const map = { catalog: t.navCatalog, pricing: t.navPricing, tasks: t.navTasks, contact: t.navContact, shop: 'Edu-Shop', notfound: '404' };
     return map[PAGE_VIEW] ? map[PAGE_VIEW] + ' - EduFlow' : null;
 };
 
@@ -2782,7 +2803,8 @@ function renderDetails(container, courseId) {
         if (tc) renderTeacherCourseDetails(container, tc); else renderTeacherCourseLoading(container);
         return;
     }
-    const course = coursesList.find(c => c.id === courseId) || coursesList[0];
+    const course = coursesList.find(c => c.id === courseId);
+    if (!course) { renderNotFound(container, '/course/' + courseId); return; }
     const isInCart = cart.some(item => item.id === course.id);
 
     container.innerHTML = `
@@ -3818,6 +3840,13 @@ function handleEditNameSubmit(e) {
            kurs nomlari, alert/confirm, placeholder) avtomatik tarjima qiladi. */
 (function () {
     const D = [
+        ["Bu xato.", "That's an error.", "Это ошибка."],
+        ["So'ralgan", "The requested URL", "Запрошенный адрес"],
+        ["manzili EduFlow'da topilmadi.", "was not found on EduFlow.", "не найден на EduFlow."],
+        ["Bor-yo'g'i shu.", "That's all we know.", "Больше нам ничего не известно."],
+        ["Havolani tekshirib ko'ring yoki bosh sahifaga qayting.", "Check the link or go back to the home page.", "Проверьте ссылку или вернитесь на главную."],
+        ["Bosh sahifa", "Home page", "Главная"],
+        ["Kurslar katalogi", "Course catalog", "Каталог курсов"],
         ["Qorong'i / yorug' rejim", "Dark / light mode", "Тёмная / светлая тема"],
         ["Saqlangan kurslar", "Saved courses", "Сохранённые курсы"],
         ["Menyu", "Menu", "Меню"],
