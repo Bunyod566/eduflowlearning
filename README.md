@@ -50,6 +50,10 @@ Firestore kolleksiyalari: `groups`, `points` (kaliti o'quvchi emaili), `pointLog
 - Boshqa kurslarda testdan keyin yozma vazifalar chiqadi; o'quvchi ularni "Bajarildi" deb belgilaydi.
 - Natijalar shu brauzerning localStorage xotirasida saqlanadi (`eduflow_hw_<email>`), ustozga yuborilmaydi.
 
+## Video-darslar (HTML, CSS, JavaScript kurslari)
+- Har bir kursda 8 ta dars, har biri taxminan 1,5–2 daqiqa. Dars tartibi: nima uchun kerak, 3 ta tushuncha, kod (satrma-satr chiqadi, ranglangan), natija (HTML/CSS'da tayyor sahifa, JavaScript'da konsol yoki bosiladigan tugma), ko'p uchraydigan xato (noto'g'ri va to'g'ri variant), savol-javob, takrorlash.
+- Sahna mazmuni video oynasiga avtomatik moslanadi; to'liq ekranda kattalashadi. Video oynasi endi ustunning to'liq kengligida, darslar ro'yxati uning ostida.
+
 ## Menejer paneli (manager.html)
 **Menejer bitta**: `bunedniyazov2014@gmail.com` (o'chirib bo'lmaydi). Adminlar Firestore'dagi `staff` kolleksiyasida (hujjat nomi = email kichik harflarda).
 - **Menejer**: o'quvchilarga ball qo'shadi/ayiradi (izoh bilan, ball tarixida "Menejer" bo'lib ko'rinadi), o'quvchi akkauntini o'chiradi va tiklaydi, ustozni **ishdan haydaydi** va ishga qaytaradi, adminlarni qo'shadi va o'chiradi. Admin panelidagi hamma narsani ham qila oladi.

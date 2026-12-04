@@ -2653,6 +2653,7 @@ document.addEventListener('fullscreenchange', fsIconSync);
 document.addEventListener('webkitfullscreenchange', fsIconSync);
 
 const LP_SCENE_MS = 5000;
+const lpMs = sc => (sc && sc.ms) || LP_SCENE_MS;
 let lp = { course: null, lessons: [], lens: [], i: 0, s: 0, el: 0, scenes: null, playing: false, timer: null, voice: true };
 const lpLab = a => a[{ uz: 0, en: 1, ru: 2 }[currentLang] ?? 0];
 
@@ -2674,6 +2675,7 @@ function lessonTopic(c) {
 }
 function buildLessons(course) {
     const tp = lessonTopic(course);
+    if (WEB_LESSONS[tp]) return WEB_LESSONS[tp].map(d => ({ type: 'code', title: d.t, data: d, topic: tp }));
     if (tp === 'english' || tp === 'spanish') {
         const L = tp === 'english' ? { v: EN_VOCAB, g: EN_GRAM, lang: 'en-US' } : { v: ES_VOCAB, g: ES_GRAM, lang: 'es-ES' };
         const out = [], n = Math.max(L.v.length, L.g.length);
@@ -2685,7 +2687,266 @@ function buildLessons(course) {
     }
     return (OUTLINES[tp] || OUTLINES.business).map(o => ({ type: 'outline', title: o[0], data: o[1] }));
 }
+
+// ===== HTML / CSS / JavaScript kurslari uchun to'liq video-darslar =====
+// Har bir dars: nima uchun kerak -> 3 tushuncha -> kod (satrma-satr) -> natija -> ko'p uchraydigan xato -> savol/javob -> takrorlash
+const WEB_LESSONS = {
+    html: [
+        { t: "HTML nima va sahifa qanday tuziladi", goal: "Birinchi HTML sahifangizni tuzasiz",
+          why: "Internetdagi har bir sayt HTML'dan boshlanadi. Brauzer HTML faylni o'qib, uni ko'rinadigan sahifaga aylantiradi.",
+          pts: [["HTML teglardan iborat: ochuvchi va yopuvchi teg orasida mazmun turadi.", "<p>Salom</p>"], ["<head> ichida sahifa haqidagi ma'lumot yoziladi: nomi, kodlash. Bu qism ekranda ko'rinmaydi.", "<title>Mening saytim</title>"], ["<body> ichida ekranda ko'rinadigan hamma narsa yoziladi.", "<body> ... </body>"]],
+          file: "index.html", code: "<!DOCTYPE html>\n<html lang=\"uz\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Mening saytim</title>\n</head>\n<body>\n  <h1>Salom, dunyo!</h1>\n  <p>Bu mening birinchi sahifam.</p>\n</body>\n</html>",
+          bad: "<p>Salom\n<p>Xayr", good: "<p>Salom</p>\n<p>Xayr</p>", fix: "Har bir ochilgan tegni yoping: yopuvchi teg nomi oldida / belgisi bo'ladi.",
+          q: "Ekranda ko'rinadigan mazmun qaysi teg ichida yoziladi?", a: "<body> ichida. <head> esa sahifa haqidagi ma'lumot uchun.",
+          sum: ["HTML — sahifaning tuzilishini yozadigan til", "<head> — ma'lumot, <body> — ko'rinadigan qism", "Ochilgan teg yopilishi kerak"] },
+        { t: "Sarlavha va matn", goal: "Matnni sarlavha va paragraflarga bo'lishni o'rganasiz",
+          why: "Matn tartibli bo'lsa, uni o'quvchi ham, Google ham oson tushunadi. Sarlavhalar sahifaning mundarijasi kabi ishlaydi.",
+          pts: [["<h1> dan <h6> gacha sarlavhalar bor. <h1> eng muhimi va sahifada bitta bo'ladi.", "<h1>Bosh sarlavha</h1>"], ["<p> — paragraf. Har bir fikr alohida paragrafda yoziladi.", "<p>Matn...</p>"], ["<strong> muhim so'zni qalin, <em> esa urg'uli (qiya) qiladi.", "<strong>Diqqat!</strong>"]],
+          file: "index.html", code: "<h1>EduFlow blogi</h1>\n<h2>HTML nima?</h2>\n<p>HTML — sahifaning <strong>tuzilishi</strong>.</p>\n<h2>CSS nima?</h2>\n<p>CSS sahifani <em>chiroyli</em> qiladi.</p>",
+          bad: "<h1>Narxi: 100 000 so'm</h1>", good: "<p><strong>Narxi: 100 000 so'm</strong></p>", fix: "Sarlavha matnni kattalashtirish uchun emas, tuzilma uchun. O'lchamni keyin CSS bilan beramiz.",
+          q: "Bitta sahifada nechta <h1> bo'lishi tavsiya etiladi?", a: "Bitta: u sahifaning asosiy mavzusini bildiradi.",
+          sum: ["<h1>–<h6> — sarlavhalar darajasi", "<p> — paragraf", "<strong> qalin, <em> qiya"] },
+        { t: "Ro'yxatlar", goal: "Nuqtali va raqamli ro'yxat tuzasiz",
+          why: "Menyular, xarid ro'yxatlari, retsept qadamlari — saytlardagi juda ko'p narsa aslida ro'yxat.",
+          pts: [["<ul> — nuqtali ro'yxat: tartib muhim bo'lmaganda ishlatiladi.", "<ul> ... </ul>"], ["<ol> — raqamli ro'yxat: qadamlar va reytinglar uchun.", "<ol> ... </ol>"], ["Ro'yxatning har bir elementi <li> ichida yoziladi.", "<li>Non</li>"]],
+          file: "index.html", code: "<h3>Xarid ro'yxati</h3>\n<ul>\n  <li>Non</li>\n  <li>Sut</li>\n</ul>\n<h3>Choy damlash</h3>\n<ol>\n  <li>Suv qaynating</li>\n  <li>Choy soling</li>\n</ol>",
+          bad: "<ul>\n  Non\n  Sut\n</ul>", good: "<ul>\n  <li>Non</li>\n  <li>Sut</li>\n</ul>", fix: "<ul> va <ol> ichiga to'g'ridan-to'g'ri faqat <li> yoziladi.",
+          q: "Retsept qadamlari uchun qaysi ro'yxat mos?", a: "<ol>, chunki qadamlarning tartibi muhim.",
+          sum: ["<ul> — nuqtali ro'yxat", "<ol> — raqamli ro'yxat", "Har bir element — <li>"] },
+        { t: "Havolalar va rasmlar", goal: "Sahifalarni bog'laysiz va rasm qo'yasiz",
+          why: "Havolalar saytlarni bir-biriga bog'laydi — internet shu tufayli \"to'r\" deb ataladi. Rasmlar esa sahifani jonli qiladi.",
+          pts: [["<a> — havola. href atributida u olib boradigan manzil yoziladi.", "<a href=\"https://eduflow.uz\">EduFlow</a>"], ["target=\"_blank\" havolani yangi oynada ochadi.", "<a href=\"...\" target=\"_blank\">"], ["<img> rasm qo'yadi: src — fayl manzili, alt — rasm tavsifi. <img> yopilmaydi.", "<img src=\"mushuk.jpg\" alt=\"Mushuk\">"]],
+          file: "index.html", code: "<p>Kurslarni <a href=\"https://eduflow.uz\">EduFlow</a>'da ko'ring.</p>\n<img src=\"logo.png\" alt=\"EduFlow logotipi\"\n     width=\"160\">",
+          bad: "<img src=\"toshkent.jpg\">", good: "<img src=\"toshkent.jpg\" alt=\"Toshkent manzarasi\">", fix: "alt bo'lmasa, rasm yuklanmaganda yoki ko'zi ojiz foydalanuvchi uchun rasm nima ekanligi noma'lum qoladi.",
+          q: "Rasm yuklanmasa, uning o'rnida nima ko'rinadi?", a: "alt atributidagi matn.",
+          sum: ["<a href> — havola", "<img src alt> — rasm", "alt matnini doim yozing"] },
+        { t: "Jadvallar", goal: "Dars jadvalini HTML'da tuzasiz",
+          why: "Narxlar, baholar, dars jadvali kabi qator va ustunli ma'lumot jadvalda tushunarli ko'rinadi.",
+          pts: [["<table> — jadval. U qatorlardan (<tr>) tuziladi.", "<table> <tr>...</tr> </table>"], ["<th> — sarlavha katak (qalin va o'rtada), <td> — oddiy katak.", "<th>Ism</th> <td>Ali</td>"], ["Jadval faqat jadvalli ma'lumot uchun. Sahifani joylashtirish uchun CSS ishlatiladi.", null]],
+          file: "index.html", code: "<table border=\"1\">\n  <tr><th>Kun</th><th>Fan</th></tr>\n  <tr><td>Dushanba</td><td>HTML</td></tr>\n  <tr><td>Chorshanba</td><td>CSS</td></tr>\n  <tr><td>Juma</td><td>JavaScript</td></tr>\n</table>",
+          bad: "<table>\n  <td>Ali</td>\n</table>", good: "<table>\n  <tr><td>Ali</td></tr>\n</table>", fix: "Kataklar doim <tr> qatori ichida bo'ladi.",
+          q: "Jadvalning sarlavha katagi qaysi teg bilan yoziladi?", a: "<th> (table header).",
+          sum: ["<table> — jadval", "<tr> — qator", "<th> sarlavha, <td> oddiy katak"] },
+        { t: "Formalar", goal: "Ro'yxatdan o'tish formasini yasaysiz",
+          why: "Kirish, ro'yxatdan o'tish, qidiruv, buyurtma — foydalanuvchidan ma'lumot olishning hammasi formalar orqali bo'ladi.",
+          pts: [["<form> — ma'lumot yig'adigan blok. Ichida maydonlar va tugma bo'ladi.", "<form> ... </form>"], ["<input> turi type bilan beriladi: text, email, password, number, checkbox.", "<input type=\"email\">"], ["<label> maydon nomini yozadi, placeholder esa maydon ichidagi maslahat matn.", "<label for=\"ism\">Ism</label>"]],
+          file: "index.html", code: "<form>\n  <label for=\"ism\">Ismingiz</label>\n  <input id=\"ism\" type=\"text\" placeholder=\"Ali\">\n  <label for=\"pochta\">Email</label>\n  <input id=\"pochta\" type=\"email\" placeholder=\"ali@mail.uz\">\n  <button>Yuborish</button>\n</form>",
+          demoCss: "label,input{display:block;margin:3px 0}input{padding:4px;width:200px}button{margin-top:6px}",
+          bad: "<input type=\"text\" placeholder=\"Parol\">", good: "<input type=\"password\" placeholder=\"Parol\">", fix: "Parol uchun type=\"password\" yozing: kiritilgan belgilar nuqta bo'lib ko'rinadi.",
+          q: "Email kiritiladigan maydonga qaysi type mos?", a: "type=\"email\": brauzer @ belgisi bor-yo'qligini o'zi tekshiradi.",
+          sum: ["<form> — forma", "<input type> — maydon turi", "<label> va placeholder — tushuntirish"] },
+        { t: "Semantik teglar", goal: "Sahifani ma'noli qismlarga bo'lasiz",
+          why: "Hammasini <div> bilan ham yozsa bo'ladi. Lekin semantik teglar qaysi qism nima ekanini brauzerga, Google'ga va ekran o'quvchi dasturlarga aytadi.",
+          pts: [["<header> — sahifa boshi: logo va menyu turadi.", "<header>...</header>"], ["<nav> — havolalar menyusi, <main> — asosiy mazmun (sahifada bitta).", "<main>...</main>"], ["<footer> — sahifa oxiri: aloqa va mualliflik ma'lumoti.", "<footer>© 2026</footer>"]],
+          file: "index.html", code: "<header>\n  <b>EduFlow</b>\n  <nav><a href=\"#\">Kurslar</a> | <a href=\"#\">Aloqa</a></nav>\n</header>\n<main>\n  <h1>HTML kursi</h1>\n  <p>Noldan veb-sahifa yaratamiz.</p>\n</main>\n<footer>© 2026 EduFlow</footer>",
+          bad: "<div class=\"menyu\">\n  <a href=\"#\">Kurslar</a>\n</div>", good: "<nav>\n  <a href=\"#\">Kurslar</a>\n</nav>", fix: "Menyu uchun <nav> yozing: uning vazifasi teg nomidan ko'rinib turadi.",
+          q: "Sahifaning asosiy mazmuni qaysi tegga yoziladi?", a: "<main> — u sahifada faqat bitta bo'ladi.",
+          sum: ["<header> va <nav> — boshi va menyu", "<main> — asosiy mazmun", "<footer> — sahifa oxiri"] },
+        { t: "Loyiha: shaxsiy sahifa", goal: "O'rganganlaringizni birlashtirib, o'zingiz haqingizda sahifa yasaysiz",
+          why: "Birinchi portfolio sahifasi — dasturchining tashrif qog'ozi. Uni yasash uchun barcha kerakli teglarni allaqachon bilasiz.",
+          pts: [["Tuzilma: <header>, <main>, <footer>.", null], ["<main> ichida: o'zingiz haqingizda paragraf va qiziqishlar ro'yxati.", "<ul><li>Dasturlash</li></ul>"], ["Oxirida aloqa havolasi: mailto: pochta dasturini ochadi.", "<a href=\"mailto:ali@mail.uz\">Yozing</a>"]],
+          file: "index.html", code: "<header><h1>Ali Valiyev</h1></header>\n<main>\n  <p>Men <strong>veb-dasturchi</strong> bo'lishni o'rganyapman.</p>\n  <h2>Qiziqishlarim</h2>\n  <ul><li>Dasturlash</li><li>Futbol</li><li>Kitob</li></ul>\n</main>\n<footer><a href=\"mailto:ali@mail.uz\">Menga yozing</a></footer>",
+          bad: "<h1>Ali Valiyev</h1>\n<h1>Qiziqishlarim</h1>", good: "<h1>Ali Valiyev</h1>\n<h2>Qiziqishlarim</h2>", fix: "Bo'lim sarlavhalari uchun <h2> ishlating: <h1> sahifada bitta bo'ladi.",
+          q: "mailto: bilan boshlanadigan havola nima qiladi?", a: "Pochta dasturini ochib, shu manzilga xat yozishni boshlaydi.",
+          sum: ["Sahifa: header, main, footer", "Matn, ro'yxat va havola birgalikda", "Keyingi qadam: CSS bilan bezash"] },
+    ],
+    css: [
+        { t: "CSS nima va qanday ulanadi", goal: "Sahifaga birinchi uslubni berasiz",
+          why: "HTML sahifaning skeleti bo'lsa, CSS uning kiyimi: ranglar, shriftlar, o'lchamlar va joylashuv.",
+          pts: [["CSS qoidasi: selektor { xususiyat: qiymat; }", "h1 { color: blue; }"], ["CSS faylni HTML'ga <head> ichida <link> bilan ulaymiz.", "<link rel=\"stylesheet\" href=\"style.css\">"], ["Bitta qoida sahifadagi barcha mos elementlarga birdan ta'sir qiladi.", null]],
+          file: "style.css", code: "h1 {\n  color: #2563eb;\n  font-size: 32px;\n}\np {\n  color: #6b7280;\n}",
+          demo: "<h1>Salom, CSS!</h1>\n<p>Bu matn kulrang.</p>",
+          bad: "h1 { color blue }", good: "h1 { color: blue; }", fix: "Xususiyatdan keyin ikki nuqta (:), qiymatdan keyin nuqtali vergul (;) qo'yiladi.",
+          q: "CSS faylni HTML'ga qaysi teg ulaydi?", a: "<head> ichidagi <link rel=\"stylesheet\" href=\"style.css\">.",
+          sum: ["CSS — sahifaning ko'rinishi", "selektor { xususiyat: qiymat; }", "<link> bilan ulanadi"] },
+        { t: "Selektorlar: teg, klass, id", goal: "Kerakli elementni aniq tanlashni o'rganasiz",
+          why: "Selektor CSS'ga qaysi elementni bezash kerakligini aytadi. To'g'ri selektor — toza va tushunarli kod.",
+          pts: [["Teg selektori p { } — sahifadagi barcha <p> larga ta'sir qiladi.", "p { color: gray; }"], ["Klass .nom { } — class=\"nom\" bo'lgan istalgan elementga. Bir nechta elementda ishlatsa bo'ladi.", ".muhim { color: red; }"], ["id #nom { } — faqat bitta elementga. Bitta id sahifada bir marta ishlatiladi.", "#sarlavha { font-size: 40px; }"]],
+          file: "style.css", code: "p {\n  color: #6b7280;\n}\n.muhim {\n  color: #dc2626;\n  font-weight: bold;\n}\n#sarlavha {\n  color: #7c3aed;\n}",
+          demo: "<h1 id=\"sarlavha\">Yangiliklar</h1>\n<p>Oddiy paragraf.</p>\n<p class=\"muhim\">Muhim xabar!</p>",
+          bad: "muhim { color: red; }", good: ".muhim { color: red; }", fix: "Klass nomi oldidan nuqta (.), id oldidan panjara (#) qo'yiladi.",
+          q: "class=\"karta\" bo'lgan elementni qaysi selektor tanlaydi?", a: ".karta",
+          sum: ["p — teg", ".nom — klass (ko'p marta)", "#nom — id (bir marta)"] },
+        { t: "Ranglar va fon", goal: "Matn va fonni bo'yashni o'rganasiz",
+          why: "Rang saytning kayfiyatini belgilaydi va muhim narsalarga e'tibor qaratadi.",
+          pts: [["color — matn rangi, background-color — fon rangi.", "background-color: #f1f5f9;"], ["Rangni nomi (red), HEX (#ff0000) yoki rgb(255, 0, 0) bilan yozish mumkin.", "color: rgb(37, 99, 235);"], ["Gradient — bir rangdan boshqasiga silliq o'tish.", "background: linear-gradient(#60a5fa, #a78bfa);"]],
+          file: "style.css", code: "body {\n  background-color: #f1f5f9;\n}\n.banner {\n  background: linear-gradient(90deg, #2563eb, #9333ea);\n  color: white;\n  padding: 16px;\n}",
+          demo: "<div class=\"banner\">Yangi kurs: CSS!</div>\n<p>Fon och kulrang.</p>",
+          bad: ".banner {\n  color: white;\n}", good: ".banner {\n  color: white;\n  background: #2563eb;\n}", fix: "Oq matn oq fonda ko'rinmaydi: matn va fon rangi bir-biridan aniq farq qilsin.",
+          q: "#000000 qaysi rang?", a: "Qora. #ffffff esa oq.",
+          sum: ["color va background-color", "nom, HEX, rgb()", "linear-gradient — o'tishli fon"] },
+        { t: "Shriftlar va matn", goal: "Matnni o'qishga qulay qilasiz",
+          why: "Saytdagi ma'lumotning ko'p qismi matn. Shrift, o'lcham va qator oralig'i to'g'ri tanlansa, matn oson o'qiladi.",
+          pts: [["font-family — shrift turi, font-size — o'lcham (px yoki rem).", "font-size: 18px;"], ["font-weight: bold — qalin, font-style: italic — qiya.", "font-weight: bold;"], ["text-align — tekislash, line-height — qatorlar orasidagi masofa.", "line-height: 1.6;"]],
+          file: "style.css", code: "body {\n  font-family: Arial, sans-serif;\n  line-height: 1.6;\n}\nh1 {\n  font-size: 28px;\n  text-align: center;\n  text-transform: uppercase;\n}",
+          demo: "<h1>Blog</h1>\n<p>Qatorlar orasi kengroq bo'lsa, matnni o'qish osonlashadi.</p>",
+          bad: "p { font-size: 18; }", good: "p { font-size: 18px; }", fix: "O'lcham birliksiz yozilsa, brauzer qoidani e'tiborsiz qoldiradi. px, rem yoki % qo'shing.",
+          q: "Matnni markazga qaysi xususiyat tekislaydi?", a: "text-align: center;",
+          sum: ["font-family va font-size", "font-weight va font-style", "text-align va line-height"] },
+        { t: "Box model: padding, border, margin", goal: "Elementlar orasidagi masofani boshqarasiz",
+          why: "Sahifadagi har bir element — to'rtburchak quti. Uning o'lchami mazmun, ichki chekinish, chegara va tashqi chekinishdan tashkil topadi.",
+          pts: [["padding — mazmun bilan chegara orasidagi ichki bo'sh joy.", "padding: 16px;"], ["border — chegara: qalinligi, turi va rangi.", "border: 2px solid #2563eb;"], ["margin — elementdan tashqaridagi bo'sh joy: uni qo'shnilaridan uzoqlashtiradi.", "margin: 12px;"]],
+          file: "style.css", code: ".karta {\n  padding: 16px;\n  border: 2px solid #2563eb;\n  border-radius: 12px;\n  margin: 12px;\n  background: #eff6ff;\n}",
+          demo: "<div class=\"karta\">Karta 1</div>\n<div class=\"karta\">Karta 2</div>",
+          bad: ".karta {\n  width: 200px;\n  padding: 20px;\n}", good: ".karta {\n  width: 200px;\n  padding: 20px;\n  box-sizing: border-box;\n}", fix: "Odatda padding kenglikka qo'shiladi va quti 240px bo'lib qoladi. box-sizing: border-box bilan u aynan 200px bo'ladi.",
+          q: "Element ichidagi bo'sh joy qaysi xususiyat bilan beriladi?", a: "padding. margin esa tashqaridagi bo'sh joy.",
+          sum: ["padding — ichki joy", "border — chegara", "margin — tashqi joy"] },
+        { t: "Flexbox", goal: "Elementlarni qatorga chiroyli joylaysiz",
+          why: "Menyular, kartalar qatori, tugmalar guruhi — Flexbox bilan bularni bir necha qatorda joylash mumkin.",
+          pts: [["display: flex — ichidagi elementlarni bir qatorga qo'yadi.", "display: flex;"], ["justify-content — gorizontal bo'yicha tekislaydi: center, space-between.", "justify-content: space-between;"], ["align-items: center — vertikal markazlaydi, gap — elementlar orasidagi masofa.", "gap: 12px;"]],
+          file: "style.css", code: ".menyu {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 12px;\n  background: #1e293b;\n}\n.menyu a {\n  color: white;\n}",
+          demo: "<nav class=\"menyu\">\n  <b style=\"color:#facc15\">EduFlow</b>\n  <a href=\"#\">Kurslar</a>\n  <a href=\"#\">Aloqa</a>\n</nav>",
+          bad: ".menyu a {\n  display: flex;\n}", good: ".menyu {\n  display: flex;\n}", fix: "display: flex ota elementga yoziladi: u o'zining ichidagi elementlarni joylashtiradi.",
+          q: "Flex elementlarni vertikal markazlash uchun nima yoziladi?", a: "align-items: center;",
+          sum: ["display: flex — qator", "justify-content — gorizontal", "align-items — vertikal"] },
+        { t: "Grid", goal: "Rasmlar galereyasini to'r ko'rinishida yasaysiz",
+          why: "Grid sahifani ustun va qatorlardan iborat to'rga bo'ladi: galereya, mahsulotlar va kartalar uchun juda qulay.",
+          pts: [["display: grid — elementlarni to'rga joylaydi.", "display: grid;"], ["grid-template-columns: repeat(3, 1fr) — 3 ta teng ustun. fr — bo'sh joyning ulushi.", "grid-template-columns: 1fr 2fr;"], ["gap — kataklar orasidagi masofa.", "gap: 10px;"]],
+          file: "style.css", code: ".galereya {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 10px;\n}\n.galereya div {\n  background: #c7d2fe;\n  padding: 14px;\n  text-align: center;\n}",
+          demo: "<div class=\"galereya\">\n  <div>1</div><div>2</div><div>3</div>\n  <div>4</div><div>5</div><div>6</div>\n</div>",
+          bad: "grid-template-columns: 3;", good: "grid-template-columns: repeat(3, 1fr);", fix: "Bu yerda ustunlar soni emas, har bir ustunning o'lchami yoziladi.",
+          q: "\"1fr 2fr\" bo'lsa, ikkinchi ustun birinchisidan necha marta keng?", a: "2 marta.",
+          sum: ["display: grid — to'r", "repeat(3, 1fr) — 3 teng ustun", "gap — oraliq"] },
+        { t: "Hover va moslashuvchan dizayn", goal: "Tugmani jonlantirasiz va telefonga moslaysiz",
+          why: "Zamonaviy sayt sichqonchaga javob beradi va telefonda ham, kompyuterda ham chiroyli ko'rinadi.",
+          pts: [[":hover — sichqoncha ustiga kelganda uslub o'zgaradi.", ".tugma:hover { background: #7c3aed; }"], ["transition — o'zgarishni silliq qiladi.", "transition: 0.3s;"], ["@media — ekran o'lchamiga qarab boshqa uslub beradi.", "@media (max-width: 600px) { ... }"]],
+          file: "style.css", code: ".tugma {\n  background: #2563eb;\n  color: white;\n  padding: 10px 20px;\n  border: none;\n  border-radius: 8px;\n  transition: 0.3s;\n}\n.tugma:hover {\n  background: #7c3aed;\n}",
+          demo: "<button class=\"tugma\">Kursga yozilish</button>\n<p>Sichqonchani tugma ustiga olib boring.</p>",
+          bad: ".tugma :hover { ... }", good: ".tugma:hover { ... }", fix: "Klass nomi bilan :hover orasida bo'sh joy bo'lmasligi kerak.",
+          q: "Telefon ekrani uchun alohida uslub qaysi qoida bilan yoziladi?", a: "@media (max-width: ...) qoidasi bilan.",
+          sum: [":hover — sichqoncha ustida", "transition — silliq o'zgarish", "@media — ekranga moslash"] },
+    ],
+    javascript: [
+        { t: "JavaScript nima va console.log", goal: "Birinchi JavaScript kodingizni ishga tushirasiz",
+          why: "HTML — tuzilma, CSS — ko'rinish, JavaScript esa sahifani jonlantiradi: tugma bosilganda nimadir sodir bo'ladi, hisob-kitob qilinadi.",
+          pts: [["JavaScript brauzerda ishlaydi va sahifaga <script> tegi orqali ulanadi.", "<script src=\"main.js\"><\/script>"], ["console.log() natijani konsolga chiqaradi: kodni tekshirishning eng oddiy usuli.", "console.log(\"Salom!\");"], ["// bilan boshlangan qator — izoh. U bajarilmaydi, kodni tushuntirish uchun yoziladi.", "// bu izoh"]],
+          file: "main.js", code: "console.log(\"Salom, dunyo!\");\nconsole.log(2 + 3);\nconsole.log(\"Yosh:\", 15);\n// bu izoh, u bajarilmaydi",
+          out: "Salom, dunyo!\n5\nYosh: 15",
+          bad: "Console.log(\"Salom\");", good: "console.log(\"Salom\");", fix: "JavaScript katta va kichik harfni farqlaydi: console kichik harf bilan yoziladi.",
+          q: "console.log(10 - 4) nimani chiqaradi?", a: "6",
+          sum: ["JavaScript — sahifaning \"miyasi\"", "console.log() — natijani ko'rish", "// — izoh"] },
+        { t: "O'zgaruvchilar va turlar", goal: "Ma'lumotni o'zgaruvchilarda saqlaysiz",
+          why: "Dastur ma'lumot bilan ishlaydi: ism, narx, ball. O'zgaruvchi — shu ma'lumotni saqlaydigan nomli quti.",
+          pts: [["let — keyin o'zgarishi mumkin bo'lgan qiymat, const — o'zgarmaydigan qiymat.", "let yosh = 15;"], ["Asosiy turlar: son (number), matn (string), true/false (boolean).", "const ism = \"Ali\";"], ["typeof qiymatning turini aytadi.", "typeof 42  // \"number\""]],
+          file: "main.js", code: "const ism = \"Malika\";\nlet yosh = 16;\nyosh = yosh + 1;\nconst talaba = true;\nconsole.log(ism, yosh);\nconsole.log(typeof ism);\nconsole.log(typeof talaba);",
+          out: "Malika 17\nstring\nboolean",
+          bad: "const narx = 100;\nnarx = 120;", good: "let narx = 100;\nnarx = 120;", fix: "const qiymatini qayta berib bo'lmaydi, xato chiqadi. O'zgaradigan qiymat uchun let ishlating.",
+          q: "let son = \"5\"; bo'lsa, son qaysi turda?", a: "string (matn), chunki u qo'shtirnoq ichida.",
+          sum: ["let — o'zgaradi, const — o'zgarmaydi", "number, string, boolean", "typeof — turni bilish"] },
+        { t: "Amallar va matnlar", goal: "Hisob-kitob qilasiz va matn yig'asiz",
+          why: "Savatchadagi jami narx, chegirma, salomlashish matni — bularning hammasi amallar bilan hisoblanadi.",
+          pts: [["Arifmetik amallar: + - * / va % (bo'linmaning qoldig'i).", "10 % 3  // 1"], ["Matnlarni + bilan qo'shish mumkin.", "\"Salom, \" + ism"], ["Shablon matn `...${...}...` qiymatni matn ichiga qo'yadi.", "`Salom, ${ism}!`"]],
+          file: "main.js", code: "const narx = 25000;\nconst soni = 3;\nconst jami = narx * soni;\nconsole.log(jami);\nconsole.log(10 % 3);\nconst ism = \"Ali\";\nconsole.log(`Salom, ${ism}! Jami: ${jami} so'm`);",
+          out: "75000\n1\nSalom, Ali! Jami: 75000 so'm",
+          bad: "console.log(\"5\" + 3);  // \"53\"", good: "console.log(Number(\"5\") + 3);  // 8", fix: "Matn va son qo'shilsa, natija matn bo'ladi. Avval Number() bilan songa aylantiring.",
+          q: "7 % 2 nimaga teng?", a: "1: 7 ni 2 ga bo'lganda qoldiq 1 bo'ladi.",
+          sum: ["+ - * / %", "Matnlarni + bilan qo'shish", "`${}` — shablon matn"] },
+        { t: "Shartlar: if / else", goal: "Dasturga qaror qabul qilishni o'rgatasiz",
+          why: "Dastur vaziyatga qarab har xil ishlashi kerak: parol to'g'ri bo'lsa kiritadi, ball yetarli bo'lsa testdan o'tkazadi.",
+          pts: [["if (shart) { ... } — shart to'g'ri bo'lsa, ichidagi kod bajariladi.", "if (yosh >= 18) { ... }"], ["else if va else — boshqa holatlar uchun.", "else { ... }"], ["Taqqoslash: === teng, !== teng emas, > < >= <=. && — \"va\", || — \"yoki\".", "ball >= 60 && ball < 80"]],
+          file: "main.js", code: "const ball = 78;\nif (ball >= 90) {\n  console.log(\"A'lo\");\n} else if (ball >= 60) {\n  console.log(\"Yaxshi\");\n} else {\n  console.log(\"Qayta topshiring\");\n}",
+          out: "Yaxshi",
+          bad: "if (ball = 100) { ... }", good: "if (ball === 100) { ... }", fix: "Bitta = qiymat beradi, === esa taqqoslaydi.",
+          q: "5 === \"5\" natijasi nima?", a: "false: biri son, biri matn. === turni ham tekshiradi.",
+          sum: ["if / else if / else", "===, !==, >, <", "&& va ||"] },
+        { t: "Sikllar", goal: "Ishni takrorlashni dasturga topshirasiz",
+          why: "1 dan 100 gacha sonlarni chiqarish uchun 100 qator yozmaymiz: sikl bitta kodni kerakli marta takrorlaydi.",
+          pts: [["for — necha marta takrorlanishi oldindan ma'lum bo'lganda ishlatiladi.", "for (let i = 1; i <= 5; i++)"], ["while — shart to'g'ri ekan, takrorlashda davom etadi.", "while (son > 0) { ... }"], ["break siklni to'xtatadi, continue esa keyingi qadamga o'tkazadi.", "if (i === 3) break;"]],
+          file: "main.js", code: "for (let i = 1; i <= 3; i++) {\n  console.log(i + \" x 2 = \" + i * 2);\n}\nlet qolgan = 3;\nwhile (qolgan > 0) {\n  console.log(\"Qoldi:\", qolgan);\n  qolgan--;\n}",
+          out: "1 x 2 = 2\n2 x 2 = 4\n3 x 2 = 6\nQoldi: 3\nQoldi: 2\nQoldi: 1",
+          bad: "while (son > 0) {\n  console.log(son);\n}", good: "while (son > 0) {\n  console.log(son);\n  son--;\n}", fix: "Sikl ichida shart o'zgarmasa, sikl hech qachon tugamaydi va sahifa qotib qoladi.",
+          q: "for (let i = 0; i < 3; i++) necha marta aylanadi?", a: "3 marta: i = 0, 1, 2.",
+          sum: ["for — sanab takrorlash", "while — shart bilan", "break va continue"] },
+        { t: "Funksiyalar", goal: "Kodni qayta ishlatiladigan bo'laklarga ajratasiz",
+          why: "Bir xil kodni ko'p joyda yozish o'rniga, uni funksiyaga solib, kerakli joyda chaqiramiz.",
+          pts: [["Funksiya — nomlangan kod bo'lagi: bir marta yoziladi, ko'p marta chaqiriladi.", "function salom() { ... }"], ["Parametr — funksiyaga beriladigan qiymat, return — natijani qaytaradi.", "return a + b;"], ["Strelkali funksiya — qisqa yozuv.", "const kvadrat = n => n * n;"]],
+          file: "main.js", code: "function salom(ism) {\n  return `Salom, ${ism}!`;\n}\nconst kvadrat = n => n * n;\n\nconsole.log(salom(\"Bunyod\"));\nconsole.log(kvadrat(7));",
+          out: "Salom, Bunyod!\n49",
+          bad: "function yigindi(a, b) {\n  console.log(a + b);\n}", good: "function yigindi(a, b) {\n  return a + b;\n}", fix: "console.log faqat ekranga chiqaradi. Natijani keyin ishlatish uchun return kerak.",
+          q: "return'i yo'q funksiya nimani qaytaradi?", a: "undefined.",
+          sum: ["function nom(param) { }", "return — natija", "=> — qisqa yozuv"] },
+        { t: "Massivlar va obyektlar", goal: "Ko'p ma'lumotni tartibli saqlaysiz",
+          why: "Kurslar ro'yxati, savatcha, foydalanuvchi ma'lumotlari — bularning hammasi massiv va obyektlarda saqlanadi.",
+          pts: [["Massiv — tartiblangan ro'yxat [ ]. Indeks 0 dan boshlanadi.", "mevalar[0]  // \"olma\""], ["push element qo'shadi, length uzunlikni beradi, for...of aylanib chiqadi.", "mevalar.push(\"nok\");"], ["Obyekt — kalit: qiymat juftliklari { }.", "talaba.ism"]],
+          file: "main.js", code: "const mevalar = [\"olma\", \"anor\"];\nmevalar.push(\"uzum\");\nconsole.log(mevalar.length);\nfor (const m of mevalar) console.log(m);\n\nconst talaba = { ism: \"Aziza\", ball: 95 };\nconsole.log(talaba.ism, talaba.ball);",
+          out: "3\nolma\nanor\nuzum\nAziza 95",
+          bad: "mevalar[3]  // uzum?", good: "mevalar[2]  // \"uzum\"", fix: "3 ta elementli massivda oxirgi indeks 2, chunki sanash 0 dan boshlanadi.",
+          q: "[10, 20, 30][1] nimaga teng?", a: "20.",
+          sum: ["[ ] — massiv, indeks 0 dan", "push, length, for...of", "{ } — obyekt"] },
+        { t: "DOM: sahifani jonlantirish", goal: "Tugma bosilganda sahifani o'zgartirasiz",
+          why: "JavaScript HTML elementlarini topib, ularni o'zgartira oladi va bosishlarga javob beradi. Saytlardagi barcha interaktivlik shu yerdan boshlanadi.",
+          pts: [["document.querySelector — elementni CSS selektori bilan topadi.", "document.querySelector(\"#natija\")"], ["textContent — element matnini o'zgartiradi.", "el.textContent = \"Yangi matn\";"], ["addEventListener(\"click\", ...) — bosilganda funksiyani ishga tushiradi.", "tugma.addEventListener(\"click\", f);"]],
+          file: "main.js", code: "const tugma = document.querySelector(\"#tugma\");\nconst son = document.querySelector(\"#son\");\nlet hisob = 0;\n\ntugma.addEventListener(\"click\", () => {\n  hisob++;\n  son.textContent = hisob;\n});",
+          web: "<p>Bosildi: <b id=\"son\">0</b> marta</p>\n<button id=\"tugma\">Meni bosing</button>",
+          bad: "document.querySelector(\"tugma\")", good: "document.querySelector(\"#tugma\")", fix: "id bo'yicha qidirganda # belgisini unutmang, xuddi CSS'dagidek.",
+          q: "Element matnini qaysi xususiyat bilan o'zgartiramiz?", a: "textContent bilan.",
+          sum: ["querySelector — elementni topish", "textContent — matnni o'zgartirish", "addEventListener — bosishga javob"] },
+    ],
+};
+
+// Oddiy sintaksis ranglash (VS Code Dark+ ranglari)
+const LP_HL = {
+    html: [/(<!--.*?-->)|(<\/?[a-zA-Z][a-zA-Z0-9]*|<!DOCTYPE)|(\s[a-zA-Z-]+)(?==)|("[^"]*")|(\/?>)/g, ['#6a9955', '#569cd6', '#9cdcfe', '#ce9178', '#808080']],
+    css: [/(\/\*.*?\*\/)|(@[a-z-]+)|([^{}\n;:][^{}\n;]*?)(?=\s*\{)|([a-z-]+)(?=\s*:\s)|(#[0-9a-fA-F]{3,8}\b|-?\d*\.?\d+(?:px|rem|em|%|fr|s|deg)?)|("[^"]*")/g, ['#6a9955', '#c586c0', '#d7ba7d', '#9cdcfe', '#b5cea8', '#ce9178']],
+    js: [/(\/\/.*)|(`(?:[^`\\]|\\.)*`|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(const|let|var|function|return|if|else|for|while|of|in|new|true|false|null|undefined|typeof|break|continue)\b|\b(\d+(?:\.\d+)?)\b|([A-Za-z_$][\w$]*)(?=\s*\()/g, ['#6a9955', '#ce9178', '#569cd6', '#b5cea8', '#dcdcaa']],
+};
+function lpHlLine(line, lang) {
+    const rule = LP_HL[lang === 'javascript' ? 'js' : lang] || LP_HL.html, re = new RegExp(rule[0].source, 'g'), colors = rule[1];
+    let out = '', last = 0, m;
+    while ((m = re.exec(line))) {
+        if (!m[0]) { re.lastIndex++; continue; }
+        out += escapeHtml(line.slice(last, m.index));
+        let g = 1; while (g < m.length && m[g] === undefined) g++;
+        const c = colors[g - 1];
+        out += c ? `<span style="color:${c}">${escapeHtml(m[0])}</span>` : escapeHtml(m[0]);
+        last = m.index + m[0].length;
+    }
+    return out + escapeHtml(line.slice(last));
+}
+function lpCodeBox(code, lang, opts = {}) {
+    const lines = code.split('\n');
+    return `<div translate="no" class="rounded-xl overflow-hidden text-left shadow-2xl w-max min-w-full ${opts.cls || ''}" style="background:#1e1e1e;${opts.border ? 'border:2px solid ' + opts.border : ''}">
+        ${opts.file ? `<div class="flex items-center gap-1.5 px-3 h-6 text-[10px]" style="background:#2d2d2d;color:#ccc"><span class="w-2 h-2 rounded-full" style="background:#ff5f57"></span><span class="w-2 h-2 rounded-full" style="background:#febc2e"></span><span class="w-2 h-2 rounded-full" style="background:#28c840"></span><span class="ml-2">${escapeHtml(opts.file)}</span></div>` : ''}
+        <div class="px-3 py-2 text-xs sm:text-[13px] leading-relaxed" style="font-family:Consolas,'Courier New',monospace;color:#d4d4d4">${lines.map((l, k) =>
+            `<div class="${opts.anim ? 'lp-ln' : ''} whitespace-pre" style="${opts.anim ? `animation-delay:${(k * 0.9).toFixed(1)}s` : ''}">${opts.nums ? `<span class="inline-block w-5 mr-2 text-right select-none" style="color:#858585">${k + 1}</span>` : ''}${lpHlLine(l, lang) || ' '}</div>`).join('')}</div></div>`;
+}
+const LP_PREVIEW_BASE = '<meta charset="UTF-8"><style>body{font:14px/1.5 Arial,Helvetica,sans-serif;margin:10px;color:#111;background:#fff}</style>';
+function lpPreviewDoc(l, tp) {
+    if (tp === 'css') return LP_PREVIEW_BASE + '<style>' + l.code + '</style>' + l.demo;
+    if (tp === 'javascript') return LP_PREVIEW_BASE + l.web + '<script>' + l.code + '<\/script>';
+    return LP_PREVIEW_BASE + (l.demoCss ? '<style>' + l.demoCss + '</style>' : '') + l.code.replace(/<!DOCTYPE html>\n?/i, '').replace('src="logo.png"', 'src="' + topicImages.html + '"');
+}
+function lpCodeScenes(l, idx) {
+    const E = escapeHtml, S = [], d = l.data, tp = l.topic, lang = tp === 'javascript' ? 'js' : tp;
+    const cap = (txt, ic) => `<div class="text-[10px] sm:text-xs uppercase tracking-widest text-white/75 mb-2 sm:mb-3 font-bold">${ic ? `<i class="fa-solid ${ic} mr-1.5"></i>` : ''}${txt}</div>`;
+    S.push({ ms: 6000, h: cap(`${lpLab(['Dars', 'Lesson', 'Урок'])} ${idx + 1}`) + `<h4 class="text-2xl sm:text-4xl font-black leading-tight">${E(d.t)}</h4>
+        <p class="mt-3 sm:mt-4 text-sm sm:text-lg text-white/90"><i class="fa-solid fa-bullseye mr-2 text-yellow-200"></i>${E(d.goal)}</p>` });
+    S.push({ ms: 9000, h: cap(lpLab(['Nima uchun kerak?', 'Why does it matter?', 'Зачем это нужно?']), 'fa-lightbulb') + `<p class="text-base sm:text-2xl font-semibold leading-snug max-w-2xl">${E(d.why)}</p>` });
+    d.pts.forEach((p, k) => S.push({ ms: 9000, h: cap(`${lpLab(['Tushuncha', 'Concept', 'Понятие'])} ${k + 1}/${d.pts.length}`, 'fa-book-open') +
+        `<p class="text-base sm:text-2xl font-bold leading-snug max-w-2xl">${E(p[0])}</p>` + (p[1] ? `<div class="mt-3 sm:mt-5 inline-block">${lpCodeBox(p[1], /^\s*</.test(p[1]) ? 'html' : lang)}</div>` : '') }));
+    const n = d.code.split('\n').length;
+    S.push({ ms: 5000 + n * 1100, h: `<div class="inline-flex flex-col min-w-[22rem]">` + cap(lpLab(['Kodni yozamiz', "Let's write the code", 'Пишем код']), 'fa-code') + lpCodeBox(d.code, lang, { file: d.file, nums: true, anim: true }) + `</div>` });
+    const res = d.out !== undefined
+        ? `<div translate="no" class="rounded-xl overflow-hidden text-left shadow-2xl min-w-[22rem]" style="background:#0c0c0c"><div class="px-3 h-6 flex items-center text-[10px] font-bold tracking-wide" style="background:#1f1f1f;color:#ccc">${lpLab(['KONSOL', 'CONSOLE', 'КОНСОЛЬ'])}</div>
+            <div class="px-3 py-2 text-[11px] sm:text-sm leading-relaxed" style="font-family:Consolas,'Courier New',monospace;color:#e5e5e5">${d.out.split('\n').map(x => `<div><span style="color:#4fc1ff">›</span> ${E(x)}</div>`).join('')}</div></div>`
+        : `<div class="rounded-xl overflow-hidden shadow-2xl bg-white w-[28rem]"><div class="flex items-center gap-1.5 px-3 h-6" style="background:#e5e7eb"><span class="w-2 h-2 rounded-full bg-red-400"></span><span class="w-2 h-2 rounded-full bg-yellow-400"></span><span class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span class="ml-2 flex-1 h-3.5 rounded bg-white text-[9px] text-gray-500 text-left px-2 leading-[14px]">${tp === 'css' ? 'index.html + style.css' : 'index.html'}</span></div>
+            <iframe title="Natija" sandbox="${d.web ? 'allow-scripts' : ''}" srcdoc="${E(lpPreviewDoc(d, tp))}" class="block w-full h-44 bg-white" style="border:0"></iframe></div>`;
+    S.push({ ms: d.web ? 14000 : 9000, h: `<div class="inline-flex flex-col items-center">` + cap(lpLab(['Natija', 'Result', 'Результат']), d.out !== undefined ? 'fa-terminal' : 'fa-display') + res +
+        (d.web ? `<p class="mt-2 text-xs sm:text-sm text-white/90">${lpLab(['Tugmani bosib ko\'ring!', 'Try clicking the button!', 'Нажмите на кнопку!'])}</p>` : '') + `</div>` });
+    S.push({ ms: 12000, h: `<div class="inline-flex flex-col items-center max-w-2xl">` + cap(lpLab(["Ko'p uchraydigan xato", 'Common mistake', 'Частая ошибка']), 'fa-triangle-exclamation') +
+        `<div class="flex gap-3 justify-center text-left">
+            <div class="shrink-0"><div class="text-[10px] sm:text-xs font-bold mb-1 text-red-200"><i class="fa-solid fa-xmark mr-1"></i>${lpLab(["Noto'g'ri", 'Wrong', 'Неправильно'])}</div>${lpCodeBox(d.bad, lang, { border: '#f87171' })}</div>
+            <div class="shrink-0"><div class="text-[10px] sm:text-xs font-bold mb-1 text-green-200"><i class="fa-solid fa-check mr-1"></i>${lpLab(["To'g'ri", 'Right', 'Правильно'])}</div>${lpCodeBox(d.good, lang, { border: '#4ade80' })}</div></div>
+        <p class="mt-3 text-xs sm:text-base font-semibold leading-snug">${E(d.fix)}</p></div>` });
+    S.push({ ms: 7000, h: cap(lpLab(["O'zingizni sinang", 'Check yourself', 'Проверьте себя']), 'fa-circle-question') + `<p class="text-lg sm:text-3xl font-bold leading-snug max-w-2xl">${E(d.q)}</p>
+        <p class="mt-4 text-xs sm:text-sm text-white/80"><i class="fa-regular fa-clock mr-1"></i>${lpLab(["Javobni o'ylab ko'ring...", 'Think about the answer...', 'Подумайте над ответом...'])}</p>` });
+    S.push({ ms: 7000, h: cap(lpLab(['Javob', 'Answer', 'Ответ']), 'fa-circle-check') + `<p class="text-lg sm:text-3xl font-black text-green-200 leading-snug max-w-2xl">${E(d.a)}</p>` });
+    S.push({ ms: 9000, h: cap(lpLab(['Takrorlash', 'Review', 'Повторение']), 'fa-list-check') + `<ul class="space-y-2 sm:space-y-3 text-left text-sm sm:text-xl font-semibold">${d.sum.map(p => `<li class="flex gap-3"><i class="fa-solid fa-circle-check text-green-300 mt-1"></i><span>${E(p)}</span></li>`).join('')}</ul>` });
+    return S;
+}
 function lessonScenes(l, idx) {
+    if (l.type === 'code') return lpCodeScenes(l, idx);
     const E = escapeHtml, S = [];
     const cap = (txt) => `<div class="text-xs uppercase tracking-widest text-white/70 mb-3">${txt}</div>`;
     S.push({ h: cap(`${lpLab(['Dars', 'Lesson', 'Урок'])} ${idx + 1}`) + `<h4 class="text-2xl sm:text-4xl font-black leading-tight">${E(l.title)}</h4>` });
@@ -2735,7 +2996,7 @@ function lpInit(course) {
     lpStop();
     if (!document.getElementById('lp-stage')) return;
     lp.course = course; lp.lessons = buildLessons(course); lp.voice = true;
-    lp.lens = lp.lessons.map((l, i) => lessonScenes(l, i).length);
+    lp.lens = lp.lessons.map((l, i) => lessonScenes(l, i).reduce((t, s) => t + lpMs(s), 0));
     lpOpen(0, false);
 }
 function lpOpen(i, play) {
@@ -2747,12 +3008,14 @@ function lpOpen(i, play) {
 }
 function lpBar() {
     const bar = document.getElementById('lp-bar');
-    if (bar && lp.scenes) bar.style.width = ((lp.s + lp.el / LP_SCENE_MS) / lp.scenes.length * 100) + '%';
+    if (!bar || !lp.scenes) return;
+    const tot = lp.scenes.reduce((t, s) => t + lpMs(s), 0), done = lp.scenes.slice(0, lp.s).reduce((t, s) => t + lpMs(s), 0) + lp.el;
+    bar.style.width = Math.min(100, done / tot * 100) + '%';
 }
 function lpRender() {
     const st = document.getElementById('lp-scene'); if (!st) return;
     const U = LP_UI[currentLang] || LP_UI.uz;
-    document.getElementById('lp-stage').className = 'relative aspect-video w-full rounded-3xl overflow-hidden shadow-lg text-white select-none bg-gradient-to-br ' + TOPIC_GRAD[lessonTopic(lp.course)];
+    document.getElementById('lp-stage').className = 'relative aspect-video w-full rounded-3xl overflow-hidden shadow-lg text-white select-none bg-gradient-to-br ' + TOPIC_GRAD[lessonTopic(lp.course)] + (lp.playing ? ' lp-play' : '');
     const ctl = document.getElementById('lp-ctl');
     if (!lp.scenes) {
         ctl.classList.add('hidden');
@@ -2761,23 +3024,37 @@ function lpRender() {
         return;
     }
     ctl.classList.remove('hidden');
-    st.innerHTML = lp.scenes[lp.s].h;
+    st.innerHTML = `<div id="lp-fit" class="flex flex-col items-center justify-center shrink-0">${lp.scenes[lp.s].h}</div>`;
+    lpFit();
     const L = lp.lessons[lp.i];
     document.getElementById('lp-voice').classList.toggle('hidden', !L.lang);
     document.getElementById('lp-voice').style.opacity = lp.voice ? 1 : 0.4;
     document.getElementById('lp-count').textContent = `${U.scene} ${lp.s + 1}/${lp.scenes.length}`;
     lpIcon(); lpBar();
 }
+// Sahna mazmunini video oynasiga moslash: sig'masa kichraytiriladi, to'liq ekranda kattalashtiriladi
+function lpFit() {
+    const st = document.getElementById('lp-scene'), f = document.getElementById('lp-fit'); if (!st || !f) return;
+    const cs = getComputedStyle(st), fs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const aw = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), ah = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const max = fs ? 1.7 : 1;
+    f.style.transform = 'none'; f.style.width = Math.floor(aw / max) + 'px';
+    const k = Math.min(max, aw / Math.max(1, f.scrollWidth), ah / Math.max(1, f.scrollHeight));
+    f.style.transform = `scale(${k.toFixed(3)})`;
+}
+window.addEventListener('resize', () => lpFit());
+document.addEventListener('fullscreenchange', () => setTimeout(lpFit, 60));
+document.addEventListener('webkitfullscreenchange', () => setTimeout(lpFit, 60));
 function lpIcon() {
     const ic = document.querySelector('#lp-toggle i');
-    const end = lp.scenes && lp.s >= lp.scenes.length - 1 && lp.el >= LP_SCENE_MS;
+    const end = lp.scenes && lp.s >= lp.scenes.length - 1 && lp.el >= lpMs(lp.scenes[lp.s]);
     if (ic) ic.className = 'fa-solid ' + (lp.playing ? 'fa-pause' : (end ? 'fa-rotate-right' : 'fa-play'));
 }
 function lpRenderList() {
     const box = document.getElementById('lp-list'); if (!box) return;
     const U = LP_UI[currentLang] || LP_UI.uz;
     box.innerHTML = lp.lessons.map((l, i) => {
-        const locked = lpLocked(i), sec = Math.round(lp.lens[i] * LP_SCENE_MS / 1000);
+        const locked = lpLocked(i), sec = Math.round(lp.lens[i] / 1000);
         const tm = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
         const act = i === lp.i;
         return `<button onclick="lpOpen(${i}, true)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm transition ${act ? 'bg-blue-600 text-white' : 'bg-gray-50 dark:bg-gray-700/50 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200'}">
@@ -2791,8 +3068,9 @@ function lpRenderList() {
 function lpTick() {
     if (!document.getElementById('lp-stage') || !lp.scenes) { lpStop(); return; }
     lp.el += 100;
-    if (lp.el >= LP_SCENE_MS) {
-        if (lp.s >= lp.scenes.length - 1) { lp.el = LP_SCENE_MS; lpStop(); lpIcon(); lpBar(); return; }
+    const cur = lpMs(lp.scenes[lp.s]);
+    if (lp.el >= cur) {
+        if (lp.s >= lp.scenes.length - 1) { lp.el = cur; lpStop(); lpIcon(); lpBar(); return; }
         lp.s++; lp.el = 0; lpRender(); lpSpeakScene(); return;
     }
     lpBar();
@@ -2800,7 +3078,7 @@ function lpTick() {
 function lpToggle() {
     if (!lp.scenes) return;
     if (lp.playing) { lpStop(); lpIcon(); return; }
-    if (lp.s >= lp.scenes.length - 1 && lp.el >= LP_SCENE_MS) { lp.s = 0; lp.el = 0; lpRender(); }
+    if (lp.s >= lp.scenes.length - 1 && lp.el >= lpMs(lp.scenes[lp.s])) { lp.s = 0; lp.el = 0; lpRender(); }
     lp.playing = true; lpIcon(); lpSpeakScene();
     lp.timer = setInterval(lpTick, 100);
 }
@@ -2814,12 +3092,12 @@ function lpVoice() { lp.voice = !lp.voice; if (!lp.voice) { try { speechSynthesi
 function renderLessonSection(course) {
     const U = LP_UI[currentLang] || LP_UI.uz;
     return `<div>
-                <style>#lp-stage:fullscreen,#lp-stage:-webkit-full-screen{border-radius:0;width:100%;height:100%;aspect-ratio:auto}#lp-stage:fullscreen #lp-scene,#lp-stage:-webkit-full-screen #lp-scene{zoom:1.7}</style>
+                <style>#lp-stage:fullscreen,#lp-stage:-webkit-full-screen{border-radius:0;width:100%;height:100%;aspect-ratio:auto}#lp-fit{transform-origin:center center}@keyframes lpLn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}#lp-stage.lp-play .lp-ln{animation:lpLn .4s both}</style>
                 <h3 class="text-xl font-bold mb-3 text-gray-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-film text-blue-500"></i> ${U.head}</h3>
-                <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-                    <div class="lg:col-span-3">
+                <div class="space-y-3">
+                    <div>
                         <div id="lp-stage" class="relative aspect-video w-full rounded-3xl overflow-hidden shadow-lg text-white select-none bg-gradient-to-br from-blue-700 to-indigo-900">
-                            <div id="lp-scene" class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 sm:px-12 pb-12"></div>
+                            <div id="lp-scene" class="absolute inset-0 flex flex-col items-center justify-center text-center px-4 sm:px-8 pt-3 pb-12 overflow-hidden"></div>
                             <div id="lp-ctl" class="absolute bottom-0 inset-x-0 px-3 py-2 bg-gradient-to-t from-black/60 to-transparent flex items-center gap-2">
                                 <button onclick="lpStep(-1)" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/35 text-xs"><i class="fa-solid fa-backward-step"></i></button>
                                 <button id="lp-toggle" onclick="lpToggle()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/35 text-sm"><i class="fa-solid fa-play"></i></button>
@@ -2831,7 +3109,7 @@ function renderLessonSection(course) {
                             </div>
                         </div>
                     </div>
-                    <div id="lp-list" class="lg:col-span-2 space-y-2 max-h-72 lg:max-h-[22rem] overflow-y-auto pr-1"></div>
+                    <div id="lp-list" class="grid sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1"></div>
                 </div>
             </div>`;
 }
