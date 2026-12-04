@@ -9,10 +9,11 @@ Sahifalar o'rtasida o'tish sahifani qayta yuklamaydi, manzillar `#` bilan boshla
 | `index.html` | Bosh sahifa |
 | `index.html#/catalog` | Kurslar katalogi (`#/catalog/Dizayn` kategoriya bilan) |
 | `index.html#/course/5` | Kurs sahifasi |
-| `index.html#/pricing`, `#/tasks`, `#/profile`, `#/contact` | PRO tariflar, topshiriqlar, profil, aloqa |
+| `index.html#/pricing`, `#/tasks`, `#/profile`, `#/contact` | PRO tariflar, uyga vazifalar, profil, aloqa |
 | `/payment.html?order=...` | To'lovdan qaytgandan keyingi natija (netlify.toml uni index.html ga yo'naltiradi) |
 
 Alohida qolgan fayllar:
+- `404.html`: noto'g'ri manzil yozilganda chiqadigan sahifa (Vercel uni o'zi ko'rsatadi). Sayt ichidagi noto'g'ri bo'lim yoki yo'q kurs uchun `index.html` ham shunday sahifa chiqaradi.
 - `manager.html`: menejer paneli (o'quvchilar, ustozlar, adminlar).
 - `teacher.html`: ustozlar sayti (`teacher.html#/teacher-courses`, `#/teacher-edit/ID`, `#/teacher-profile`). Ustozlar uni to'g'ridan-to'g'ri manzil orqali ochadi (asosiy saytda havola yo'q).
 - `admin.html`: admin panel (alohida sayt).
@@ -39,12 +40,20 @@ O'quvchi o'z ballarini asosiy saytda ko'radi: sarlavhadagi tanga belgisi va Prof
 
 Firestore kolleksiyalari: `groups`, `points` (kaliti o'quvchi emaili), `pointLog`, `attendance`.
 
+## Uyga vazifalar (`#/tasks`, `#/homework/<kurs id>`)
+- O'quvchi sotib olgan har bir kurs uchun avval test chiqadi: 8 savol, kamida 6 ta to'g'ri javob kerak. Savollar kurs mavzusiga qarab tanlanadi, variantlar har safar aralashtiriladi.
+- Testdan o'tgach vazifalar ochiladi. Dasturlash kurslarida (Python, Data Science, Full-stack, Flutter) vazifalar VS Code uslubidagi muharrirda yoziladi: "Ishga tushirish" kodni bajaradi, "Tekshirish" sinovlardan o'tkazadi. Barcha sinovlardan o'tsa, vazifa bajarilgan hisoblanadi.
+- Muharrir (Monaco) va Python (Pyodide) internetdan, jsdelivr CDN orqali yuklanadi. Muharrir yuklanmasa, oddiy kod maydoni chiqadi. Kod brauzerning o'zida, alohida Web Worker ichida ishlaydi, shuning uchun cheksiz tsikl sahifani qotirmaydi.
+- Flutter kursida kod vazifalari JavaScript tilida, chunki Dart brauzerda ishlamaydi.
+- Boshqa kurslarda testdan keyin yozma vazifalar chiqadi; o'quvchi ularni "Bajarildi" deb belgilaydi.
+- Natijalar shu brauzerning localStorage xotirasida saqlanadi (`eduflow_hw_<email>`), ustozga yuborilmaydi.
+
 ## Menejer paneli (manager.html)
 **Menejer bitta**: `bunedniyazov2014@gmail.com` (o'chirib bo'lmaydi). Adminlar Firestore'dagi `staff` kolleksiyasida (hujjat nomi = email kichik harflarda).
-- **Menejer**: o'quvchilarga ball qo'shadi/ayiradi (izoh bilan, ball tarixida "Menejer" bo'lib ko'rinadi), o'quvchi va ustoz akkauntlarini o'chiradi va tiklaydi, adminlarni qo'shadi va o'chiradi. Admin panelidagi hamma narsani ham qila oladi.
+- **Menejer**: o'quvchilarga ball qo'shadi/ayiradi (izoh bilan, ball tarixida "Menejer" bo'lib ko'rinadi), o'quvchi akkauntini o'chiradi va tiklaydi, ustozni **ishdan haydaydi** va ishga qaytaradi, adminlarni qo'shadi va o'chiradi. Admin panelidagi hamma narsani ham qila oladi.
 - **Admin**: `admin.html` da ishlaydi (ustozlar, kurslar, sharhlar, Edu-Shop). Menejer panelini ocholmaydi.
-- Yangi admin: menejer emailini "Adminlar" ga qo'shadi, admin `manager.html` dagi **Akkaunt yaratish** orqali shu email bilan parol o'rnatadi, keyin `admin.html` dagi Firebase kirishida shu email va parol bilan kiradi.
-- O'chirish: o'quvchi saytga kira olmaydi (ballari saqlanadi); ustoz ustozlar saytida hech narsa qila olmaydi (kurslari saqlanadi). Ikkalasini ham tiklash mumkin. Firebase'dagi kirish akkauntining o'zi server talab qilgani uchun o'chirilmaydi, faqat huquqlari yopiladi.
+- Yangi admin: menejer "Adminlar" bo'limida **ism, email va parol** kiritadi. Admin akkaunti shu email va parol bilan darhol yaratiladi (menejer tizimdan chiqib ketmaydi). Admin `admin.html` dagi Firebase kirishida shu email va parol bilan kiradi. Email bilan akkaunt oldindan bo'lsa, parol o'zgarmaydi.
+- O'quvchini o'chirish: saytga kira olmaydi (ballari saqlanadi). Ustozni ishdan haydash: ustozlar saytida hech narsa qila olmaydi (kurslari saqlanadi). Ikkalasini ham tiklash mumkin. Firebase'dagi kirish akkauntining o'zi server talab qilgani uchun o'chirilmaydi, faqat huquqlari yopiladi.
 
 ## Edu-Shop
 Asosiy saytning sarlavhasida **Edu-Shop** (`index.html#/shop`): o'quvchi ustozlardan olgan ballarini texnika, kitob va sovg'alarga almashtiradi. Buyurtma "kutilmoqda" holatida tushadi va shu ball "band qilingan" bo'ladi. Admin `admin.html` dagi **Edu-Shop buyurtmalari** bo'limida sovg'ani topshirganda **Topshirish** ni bosadi va ball shunda yechiladi (ball tarixida "Edu-Shop: ..." bo'lib ko'rinadi). Rad etilsa, ball qaytadi.
