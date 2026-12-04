@@ -45,6 +45,8 @@ Firestore kolleksiyalari: `groups`, `points` (kaliti o'quvchi emaili), `pointLog
 - Testdan o'tgach vazifalar ochiladi. Dasturlash kurslarida (Python, Data Science, Full-stack, Flutter) vazifalar VS Code uslubidagi muharrirda yoziladi: "Ishga tushirish" kodni bajaradi, "Tekshirish" sinovlardan o'tkazadi. Barcha sinovlardan o'tsa, vazifa bajarilgan hisoblanadi.
 - Muharrir (Monaco) va Python (Pyodide) internetdan, jsdelivr CDN orqali yuklanadi. Muharrir yuklanmasa, oddiy kod maydoni chiqadi. Kod brauzerning o'zida, alohida Web Worker ichida ishlaydi, shuning uchun cheksiz tsikl sahifani qotirmaydi.
 - Flutter kursida kod vazifalari JavaScript tilida, chunki Dart brauzerda ishlamaydi.
+- HTML, CSS va JavaScript kurslari (id 101, 102, 103) katalog boshida turadi. Kurslar ro'yxati avval saqlangan brauzerlarga ham avtomatik qo'shiladi.
+- HTML va CSS vazifalarida muharrir yonida "Ko'rinish" oynasi bor: sahifa yozilgan sari yangilanadi. "Tekshirish" sahifaning o'zini o'qiydi (teglar bormi, CSS uslublari to'g'rimi). Ko'rinish oynasida skriptlar ishlamaydi.
 - Boshqa kurslarda testdan keyin yozma vazifalar chiqadi; o'quvchi ularni "Bajarildi" deb belgilaydi.
 - Natijalar shu brauzerning localStorage xotirasida saqlanadi (`eduflow_hw_<email>`), ustozga yuborilmaydi.
 

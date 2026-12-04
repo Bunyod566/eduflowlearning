@@ -923,7 +923,15 @@ const topicImages = {
     })()
 };
 
-const _imgRules = [[/data science|machine learning/i, 'data'], [/full-?stack|python|react|web/i, 'fullstack'], [/ui\/ux|figma/i, 'uiux'], [/smm|marketing/i, 'smm'], [/ingliz|ielts|english/i, 'english'],
+Object.assign(topicImages, {
+    html: _svg('#f97316', '#be123c', _r(70, 38, 260, 144, '#fff', 14, .96) + _r(70, 38, 260, 26, '#fed7aa', 14) + _r(70, 52, 260, 12, '#fed7aa', 0) + _c(88, 51, 5, '#ef4444') + _c(104, 51, 5, '#f59e0b') + _c(120, 51, 5, '#22c55e') +
+        _t(200, 132, 56, '#ea580c', '&lt;/&gt;') + _t(200, 166, 18, '#9a3412', 'HTML')),
+    css: _svg('#2563eb', '#7c3aed', _r(70, 38, 260, 144, '#fff', 14, .96) + _r(70, 38, 260, 26, '#dbeafe', 14) + _r(70, 52, 260, 12, '#dbeafe', 0) + _c(88, 51, 5, '#ef4444') + _c(104, 51, 5, '#f59e0b') + _c(120, 51, 5, '#22c55e') +
+        _r(92, 80, 64, 42, '#93c5fd', 8) + _r(166, 80, 64, 42, '#c4b5fd', 8) + _r(240, 80, 68, 42, '#f9a8d4', 8) + _r(92, 132, 138, 34, '#a5b4fc', 8) + _r(240, 132, 68, 34, '#67e8f9', 8)),
+    javascript: _svg('#facc15', '#f97316', _r(60, 60, 70, 9, '#fff', 4, .85) + _r(60, 80, 50, 9, '#fff', 4, .7) + _r(60, 100, 62, 9, '#fff', 4, .85) + _r(60, 120, 40, 9, '#fff', 4, .7) +
+        _r(150, 40, 140, 140, '#1f2937', 16) + _t(220, 150, 60, '#facc15', 'JS') + _r(305, 70, 48, 9, '#fff', 4, .85) + _r(305, 90, 36, 9, '#fff', 4, .7) + _r(305, 110, 44, 9, '#fff', 4, .85)),
+});
+const _imgRules = [[/\bhtml\b/i, 'html'], [/\bcss\b/i, 'css'], [/javascript/i, 'javascript'], [/data science|machine learning/i, 'data'], [/full-?stack|python|react|web/i, 'fullstack'], [/ui\/ux|figma/i, 'uiux'], [/smm|marketing/i, 'smm'], [/ingliz|ielts|english/i, 'english'],
 [/biznes|startap/i, 'business'], [/mobile|flutter/i, 'mobile'], [/grafik|photoshop|illustrator/i, 'graphic'], [/ispan|spanish/i, 'spanish'],
 [/finans|buxgalter/i, 'finance']];
 const _catImg = { "Dasturlash": 'fullstack', "Dizayn": 'uiux', "Biznes": 'business', "Chet tillari": 'english', "SMM & Marketing": 'smm' };
@@ -952,6 +960,11 @@ const COURSE_DESC = {
     data: "Python'da ma'lumotlarni tahlil qilish va machine learning'ga kirish kursi: pandas bilan jadvallar va ma'lumotni tozalash, matplotlib bilan vizualizatsiya, machine learning asoslari va birinchi modelni yaratish.",
 };
 const OLD_GENERIC_DESC = "Ushbu interaktiv kurs orqali siz noldan boshlab professional ko'nikmalarni egallaysiz va amaliy loyihalar ustida ishlaysiz.";
+Object.assign(COURSE_DESC, {
+    html: "Veb-sahifalar qanday tuzilishini noldan o'rganish kursi: HTML teglari, sarlavha va matn, ro'yxatlar, havola va rasmlar, jadvallar, formalar hamda semantik teglar. Kurs oxirida o'zingizning birinchi veb-sahifangizni yaratasiz.",
+    css: "Veb-sahifalarni chiroyli va zamonaviy qilib bezash kursi: selektorlar, ranglar va shriftlar, box model (padding, margin, border), Flexbox va Grid bilan joylashtirish. HTML asoslarini bilganlar uchun keyingi qadam.",
+    javascript: "JavaScript dasturlash tilini noldan o'rganish kursi: o'zgaruvchilar, shartlar, sikllar, funksiyalar va massivlar. Har bir mavzu brauzerda kod yozib, natijani darhol ko'rish orqali mustahkamlanadi.",
+});
 function courseDescriptionFor(c) { return COURSE_DESC[lessonTopic(c)] || COURSE_DESC.business; }
 
 function generateCourses() {
@@ -1011,6 +1024,26 @@ let coursesList = generateCourses();
     let changed = false;
     coursesList.forEach(c => {
         if (!c.description || c.description === OLD_GENERIC_DESC) { c.description = courseDescriptionFor(c); changed = true; }
+    });
+    if (changed) saveCoursesToStorage();
+})();
+
+// Yangi kurslar: HTML, CSS, JavaScript (ro'yxat boshida ko'rinadi)
+const WEB_COURSES = [
+    { id: 101, base: "HTML asoslari: birinchi veb-sahifa", inst: "Sardor Ahmedov", price: 180000, rating: '4.9', reviews: 64, lessons: 24 },
+    { id: 102, base: "CSS: zamonaviy dizayn, Flexbox va Grid", inst: "Malika Rayimova", price: 220000, rating: '4.8', reviews: 51, lessons: 28 },
+    { id: 103, base: "JavaScript: noldan dasturlash", inst: "Anvar Narzullayev", price: 250000, rating: '4.9', reviews: 87, lessons: 32 },
+];
+(function addWebCourses() {
+    let changed = false;
+    WEB_COURSES.slice().reverse().forEach(w => {
+        if (coursesList.some(c => c.id === w.id)) return;
+        coursesList.unshift({
+            id: w.id, title: `${w.base} #${w.id}`, category: 'Dasturlash', instructor: w.inst, price: w.price, rating: w.rating,
+            reviewsCount: w.reviews, lessonsCount: w.lessons, image: courseImageFor({ title: w.base, category: 'Dasturlash' }),
+            description: courseDescriptionFor({ title: w.base }), liked: false, inCart: false
+        });
+        changed = true;
     });
     if (changed) saveCoursesToStorage();
 })();
@@ -2585,6 +2618,9 @@ const ES_GRAM = [
     { t: "Ser — bo'lmoq", rule: "Ser — doimiy xususiyat va kim ekanlikni bildiradi: yo soy, tú eres, él / ella es, nosotros somos, ellos son.", f: "soy · eres · es · somos · son", ex: [["Yo soy estudiante.", "Men talabaman."], ["Ella es profesora.", "U o'qituvchi."], ["Nosotros somos amigos.", "Biz do'stlarmiz."]], q: ["Tú ___ de Uzbekistán. (ser)", "Tú eres de Uzbekistán."] }
 ];
 const OUTLINES = {
+    html: [["HTML nima?", ["HTML — veb-sahifaning tuzilishini yozadigan til", "Sahifa teglardan iborat: <h1>, <p>, <a>", "Har bir sahifa <html>, <head> va <body> qismlaridan tuziladi"]], ["Matn, ro'yxat va havolalar", ["<h1>–<h6> sarlavhalar, <p> paragraf", "<ul> va <ol> ro'yxat, ichida <li>", "<a href=\"...\"> boshqa sahifaga olib boradi"]], ["Rasm, jadval va forma", ["<img src alt> rasm qo'shadi", "<table>, <tr>, <th>, <td> jadval tuzadi", "<form> ichida <input> va <button> bo'ladi"]], ["Semantik teglar", ["<header>, <nav>, <main>, <footer>", "Ular sahifa qismlarining ma'nosini bildiradi", "Qidiruv tizimlari va ekran o'quvchilari uchun foydali"]]],
+    css: [["CSS bilan tanishuv", ["CSS sahifaning ko'rinishini bezaydi", "Qoida: selektor { xususiyat: qiymat; }", "Teg, .klass va #id selektorlari"]], ["Rang va shrift", ["color — matn rangi, background-color — fon", "font-size, font-weight, font-family", "text-align matnni tekislaydi"]], ["Box model", ["Har bir element — quti", "padding — ichki, margin — tashqi chekinish", "border va border-radius chegara chizadi"]], ["Flexbox va Grid", ["display: flex elementlarni qatorga joylaydi", "justify-content va align-items tekislaydi", "display: grid ustun va qatorlardan to'r yaratadi"]]],
+    javascript: [["O'zgaruvchilar va turlar", ["let va const bilan o'zgaruvchi e'lon qilinadi", "Turlar: number, string, boolean, array, object", "console.log() natijani chiqaradi"]], ["Shartlar", ["if / else if / else", "Taqqoslash: ===, !==, >, <", "Mantiqiy amallar: &&, ||, !"]], ["Sikllar va massivlar", ["for va while kodni takrorlaydi", "Massiv: [1, 2, 3], uzunligi .length", "forEach, map, filter metodlari"]], ["Funksiyalar", ["function nom(param) { return ... }", "Strelkali funksiya: (a, b) => a + b", "Funksiya kodni qayta ishlatishga yordam beradi"]]],
     programming: [["O'zgaruvchilar va turlar", ["O'zgaruvchi qiymat saqlaydi: name = 'Ali'", "Asosiy turlar: int, float, str, bool", "type() funksiyasi turni ko'rsatadi"]], ["Shartlar: if / else", ["if shart bajarilsa kod ishlaydi", "else — aks holda, elif — qo'shimcha shart", "Taqqoslash belgilari: ==, !=, >, <"]], ["Sikllar", ["for — ro'yxat elementlari bo'ylab yuradi", "while — shart to'g'ri bo'lguncha takrorlaydi", "break siklni to'xtatadi"]], ["Funksiyalar", ["def bilan funksiya e'lon qilinadi", "Parametr qabul qilib, return bilan qiymat qaytaradi", "Funksiya kodni qayta ishlatishga yordam beradi"]]],
     mobile: [["Flutter va widgetlar", ["Flutter — Dart tilidagi interfeys kutubxonasi", "Hamma narsa widget: Text, Row, Column", "Widgetlar daraxt shaklida joylashadi"]], ["Stateless va Stateful", ["StatelessWidget o'zgarmaydi", "StatefulWidget setState() bilan yangilanadi", "Holat o'zgarsa ekran qayta chiziladi"]], ["Navigatsiya", ["Navigator.push yangi ekranni ochadi", "Navigator.pop orqaga qaytaradi", "Ekranlar orasida ma'lumot uzatish mumkin"]], ["API bilan ishlash", ["http paketi orqali so'rov yuboriladi", "JSON ma'lumot Dart obyektiga aylantiriladi", "FutureBuilder kutish holatini ko'rsatadi"]]],
     data: [["Ma'lumot bilan tanishuv", ["Data Science — ma'lumotdan xulosa chiqarish", "pandas jadvallar (DataFrame) bilan ishlaydi", "Avval ma'lumotni tozalash kerak"]], ["Vizualizatsiya", ["matplotlib grafik chizadi", "Chiziqli, ustunli va doira diagrammalar bor", "Grafikka tushunarli sarlavha qo'ying"]], ["Machine Learning asoslari", ["Model ma'lumotdan o'rganadi", "Ma'lumot train va test qismlarga bo'linadi", "Aniqlik test ma'lumotida tekshiriladi"]], ["Birinchi model", ["scikit-learn tayyor modellar beradi", "fit() o'rgatadi, predict() bashorat qiladi", "Natija accuracy bilan baholanadi"]]],
@@ -2594,7 +2630,7 @@ const OUTLINES = {
     business: [["Biznes g'oya", ["G'oya real muammoni hal qilsin", "Mijozlardan so'rab tekshiring", "G'oyani bitta jumlada tushuntiring"]], ["Biznes model", ["Kimga, nima va qanday sotasiz", "Daromad manbalarini yozing", "Asosiy xarajatlarni hisoblang"]], ["Marketing", ["Mijozni qanday topishni belgilang", "Narx qiymatga mos bo'lsin", "Birinchi 10 mijozga e'tibor bering"]], ["Birinchi qadamlar", ["Kichik sinov (MVP) bilan boshlang", "Natijani o'lchang", "Xatolardan o'rganing"]]],
     finance: [["Pul oqimi", ["Daromad va xarajatni yozib boring", "Pul oqimi musbat bo'lishi kerak", "Zaxira jamg'armasi tuzing"]], ["Buxgalteriya asoslari", ["Aktiv, majburiyat, kapital", "Har operatsiya hujjat bilan tasdiqlanadi", "Debet va kredit"]], ["Byudjet", ["50/30/20 qoidasi", "Majburiy va ixtiyoriy xarajatlarni ajrating", "Oy oxirida tahlil qiling"]], ["Soliqlar", ["Soliq turlari bilan tanishing", "Muddatlarni o'tkazib yubormang", "Hisobotlarni vaqtida topshiring"]]]
 };
-const TOPIC_GRAD = { english: 'from-amber-500 to-orange-800', spanish: 'from-rose-600 to-red-900', programming: 'from-blue-700 to-indigo-900', mobile: 'from-cyan-600 to-blue-900', data: 'from-teal-600 to-cyan-900', uiux: 'from-pink-600 to-purple-800', graphic: 'from-fuchsia-600 to-purple-900', smm: 'from-fuchsia-600 to-rose-800', business: 'from-emerald-600 to-teal-900', finance: 'from-green-600 to-emerald-900' };
+const TOPIC_GRAD = { html: 'from-orange-500 to-rose-800', css: 'from-blue-600 to-violet-900', javascript: 'from-amber-500 to-orange-800', english: 'from-amber-500 to-orange-800', spanish: 'from-rose-600 to-red-900', programming: 'from-blue-700 to-indigo-900', mobile: 'from-cyan-600 to-blue-900', data: 'from-teal-600 to-cyan-900', uiux: 'from-pink-600 to-purple-800', graphic: 'from-fuchsia-600 to-purple-900', smm: 'from-fuchsia-600 to-rose-800', business: 'from-emerald-600 to-teal-900', finance: 'from-green-600 to-emerald-900' };
 const LP_UI = {
     uz: { head: "Video-darslar", free: "Bepul", lockT: "Bu dars kursni sotib olgan yoki PRO foydalanuvchilar uchun ochiq", add: "Savatchaga qo'shish", voice: "Ovoz", scene: "Sahna" },
     en: { head: "Video lessons", free: "Free", lockT: "This lesson is available to course buyers and PRO users", add: "Add to cart", voice: "Voice", scene: "Scene" },
@@ -2624,6 +2660,9 @@ function lessonTopic(c) {
     const t = String(c.title || '');
     if (/ingliz|english/i.test(t)) return 'english';
     if (/ispan|spanish/i.test(t)) return 'spanish';
+    if (/\bhtml\b/i.test(t)) return 'html';
+    if (/\bcss\b/i.test(t)) return 'css';
+    if (/javascript/i.test(t)) return 'javascript';
     if (/data science|machine/i.test(t)) return 'data';
     if (/flutter|mobile/i.test(t)) return 'mobile';
     if (/full-?stack|python|react|web/i.test(t)) return 'programming';
@@ -3139,9 +3178,84 @@ const HW_TOPIC_NAME = { python: 'Python', javascript: 'JavaScript', flutter: 'Fl
 const HW_WRITTEN_BANK = { uiux: 'Dizayn', graphic: 'Dizayn', smm: 'SMM & Marketing', finance: 'Biznes', business: 'Biznes', english: 'Chet tillari', spanish: 'Chet tillari' };
 
 // Kurs mavzusi: avval nomidan, topilmasa kategoriyasidan
+
+// ===== HTML va CSS: test savollari va vazifalar =====
+HW_QUIZ.html = [
+    ["HTML qisqartmasi nimani anglatadi?", ["HyperText Markup Language", "High Tech Modern Language", "Home Tool Markup Language", "Hyper Transfer Main Link"], 0],
+    ["Eng katta sarlavha qaysi teg bilan yoziladi?", ["<h1>", "<h6>", "<head>", "<header>"], 0],
+    ["Havola (link) qaysi teg bilan yaratiladi?", ["<a>", "<link>", "<href>", "<url>"], 0],
+    ["Rasm yuklanmasa ko'rinadigan matn qaysi atribut bilan beriladi?", ["alt", "src", "title", "text"], 0],
+    ["Nuqtali (tartiblanmagan) ro'yxat qaysi teg?", ["<ul>", "<ol>", "<li>", "<list>"], 0],
+    ["Brauzer yorlig'ida ko'rinadigan sahifa nomi qaysi tegda yoziladi?", ["<title>", "<h1>", "<meta>", "<header>"], 0],
+    ["Jadvalda qator qaysi teg bilan yaratiladi?", ["<tr>", "<td>", "<th>", "<row>"], 0],
+    ["Qaysi teg semantik (ma'noli) teg hisoblanadi?", ["<nav>", "<div>", "<span>", "<b>"], 0],
+];
+HW_QUIZ.css = [
+    ["CSS nima uchun ishlatiladi?", ["Sahifaning tashqi ko'rinishini bezash uchun", "Ma'lumotlar bazasini yaratish uchun", "Serverni boshqarish uchun", "Sahifa tuzilmasini yozish uchun"], 0],
+    ["Klass selektori qanday yoziladi?", [".karta", "#karta", "karta", "*karta"], 0],
+    ["id selektori qanday yoziladi?", ["#asosiy", ".asosiy", "@asosiy", "&asosiy"], 0],
+    ["Matn rangini qaysi xususiyat o'zgartiradi?", ["color", "background-color", "font-color", "text-color"], 0],
+    ["Element ichidagi bo'sh joy (ichki chekinish) qaysi xususiyat?", ["padding", "margin", "border", "outline"], 0],
+    ["Elementlarni bir qatorga moslashuvchan joylash uchun nima yoziladi?", ["display: flex", "display: block", "position: static", "float: none"], 0],
+    ["Flexbox'da elementlarni gorizontal bo'yicha tekislovchi xususiyat qaysi?", ["justify-content", "align-items", "vertical-align", "line-height"], 0],
+    ["Grid'da 3 ta teng ustun qanday yaratiladi?", ["grid-template-columns: repeat(3, 1fr)", "grid-columns: 3", "columns: 3 equal", "display: 3-grid"], 0],
+];
+const _hwTxt = el => (el && el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+const HW_HTML_START = note => `<!DOCTYPE html>\n<html lang="uz">\n<head>\n  <meta charset="UTF-8">\n  <title>Mening sahifam</title>\n</head>\n<body>\n  <!-- ${note} -->\n\n</body>\n</html>\n`;
+// checks: [tekshiruv nomi, (document, style) => true/false]; style(sel) — elementning hisoblangan CSS uslubi
+HW_CODE.html = [
+    { title: "Sarlavha va paragraf", desc: "Sahifaga \"Mening sahifam\" matnli <h1> sarlavha va o'zingiz haqingizda kamida bitta <p> paragraf qo'shing.",
+      example: "<h1>Mening sahifam</h1>\n<p>Men EduFlow'da o'qiyman.</p>", starter: HW_HTML_START("sarlavha va paragrafni shu yerga yozing"),
+      checks: [["<h1> sarlavha bor", d => !!d.querySelector('h1')], ["<h1> matni: Mening sahifam", d => _hwTxt(d.querySelector('h1')) === 'mening sahifam'], ["Bo'sh bo'lmagan <p> paragraf bor", d => [...d.querySelectorAll('p')].some(p => _hwTxt(p))]] },
+    { title: "Ro'yxat", desc: "Sevimli 3 ta mevangizni <ul> ro'yxatida yozing. Har bir meva alohida <li> ichida bo'lsin.",
+      example: "<ul>\n  <li>Olma</li>\n  ...\n</ul>", starter: HW_HTML_START("ro'yxatni shu yerga yozing"),
+      checks: [["<ul> ro'yxat bor", d => !!d.querySelector('ul')], ["Ro'yxatda kamida 3 ta <li>", d => d.querySelectorAll('ul > li').length >= 3], ["Hech bir <li> bo'sh emas", d => { const l = [...d.querySelectorAll('ul > li')]; return l.length > 0 && l.every(x => _hwTxt(x)); }]] },
+    { title: "Havola va rasm", desc: "\"EduFlow\" matnli havola qo'shing: u https://eduflow.uz manziliga olib borsin. Keyin <img> rasm qo'shing: unda src manzil va alt matn bo'lsin.",
+      example: "<a href=\"https://eduflow.uz\">EduFlow</a>\n<img src=\"rasm.png\" alt=\"Rasm tavsifi\">", starter: HW_HTML_START("havola va rasmni shu yerga yozing"),
+      checks: [["https://eduflow.uz manzilli havola bor", d => [...d.querySelectorAll('a')].some(a => /^https?:\/\/(www\.)?eduflow\.uz\/?$/i.test((a.getAttribute('href') || '').trim()))], ["Havola matni: EduFlow", d => [...d.querySelectorAll('a')].some(a => _hwTxt(a) === 'eduflow')], ["<img> da src bor", d => [...d.querySelectorAll('img')].some(i => (i.getAttribute('src') || '').trim())], ["<img> da alt matn bor", d => [...d.querySelectorAll('img')].some(i => (i.getAttribute('alt') || '').trim())]] },
+    { title: "Jadval", desc: "Dars jadvali uchun <table> yarating. Birinchi qatorda <th> bilan \"Kun\" va \"Fan\" sarlavhalari, keyin kamida 2 ta qatorda <td> kataklar bo'lsin.",
+      example: "<table>\n  <tr><th>Kun</th><th>Fan</th></tr>\n  <tr><td>Dushanba</td><td>HTML</td></tr>\n  ...\n</table>", starter: HW_HTML_START("jadvalni shu yerga yozing"),
+      checks: [["<table> jadval bor", d => !!d.querySelector('table')], ["\"Kun\" va \"Fan\" sarlavhalari (<th>)", d => { const t = [...d.querySelectorAll('th')].map(_hwTxt); return t.includes('kun') && t.includes('fan'); }], ["Kamida 2 ta qatorda <td> kataklar", d => [...d.querySelectorAll('tr')].filter(r => r.querySelector('td')).length >= 2]] },
+    { title: "Ro'yxatdan o'tish formasi", desc: "<form> ichida email uchun <input type=\"email\">, parol uchun <input type=\"password\"> va \"Yuborish\" tugmasi (<button>) bo'lsin. Har ikkala maydonga placeholder yozing.",
+      example: "<form>\n  <input type=\"email\" placeholder=\"Email\">\n  ...\n</form>", starter: HW_HTML_START("formani shu yerga yozing"),
+      checks: [["<form> bor", d => !!d.querySelector('form')], ["Formada email maydoni", d => !!d.querySelector('form input[type="email" i]')], ["Formada parol maydoni", d => !!d.querySelector('form input[type="password" i]')], ["Ikkala maydonda placeholder", d => { const f = [...d.querySelectorAll('form input[type="email" i], form input[type="password" i]')]; return f.length >= 2 && f.every(i => (i.getAttribute('placeholder') || '').trim()); }], ["\"Yuborish\" tugmasi", d => [...d.querySelectorAll('form button')].some(b => _hwTxt(b) === 'yuborish')]] },
+    { title: "Semantik tuzilma", desc: "Sahifani semantik teglar bilan tuzing: <header> ichida <nav> (kamida 2 ta havola bilan), undan keyin <main> va <footer>.",
+      example: "<header>\n  <nav>\n    <a href=\"#\">Bosh sahifa</a>\n    <a href=\"#\">Kurslar</a>\n  </nav>\n</header>\n<main>...</main>\n<footer>...</footer>", starter: HW_HTML_START("header, nav, main va footer'ni shu yerga yozing"),
+      checks: [["<header> bor", d => !!d.querySelector('header')], ["<header> ichida <nav>", d => !!d.querySelector('header nav')], ["<nav> da kamida 2 ta havola", d => d.querySelectorAll('header nav a').length >= 2], ["<main> bor", d => !!d.querySelector('main')], ["<footer> bor", d => !!d.querySelector('footer')]] },
+];
+HW_CODE.css = [
+    { title: "Ranglar", desc: "body foni #f0f0f0, h1 rangi qizil (red), p rangi #333333 bo'lsin.",
+      html: "<h1>Salom, CSS!</h1>\n<p>Bu mening birinchi uslubim.</p>", example: "h1 {\n  color: red;\n}",
+      starter: "body {\n  \n}\n\nh1 {\n  \n}\n\np {\n  \n}\n",
+      checks: [["body foni #f0f0f0", (d, s) => s('body').backgroundColor === 'rgb(240, 240, 240)'], ["h1 rangi qizil", (d, s) => s('h1').color === 'rgb(255, 0, 0)'], ["p rangi #333333", (d, s) => s('p').color === 'rgb(51, 51, 51)']] },
+    { title: "Matn uslubi", desc: ".matn klassli paragraf: shrift o'lchami 18px, qalin (bold) va o'rtaga tekislangan bo'lsin. h2 esa katta harflarda yozilsin (text-transform: uppercase).",
+      html: "<h2>Yangiliklar</h2>\n<p class=\"matn\">EduFlow'da yangi kurslar ochildi!</p>", example: ".matn {\n  font-size: 18px;\n}",
+      starter: "h2 {\n  \n}\n\n.matn {\n  \n}\n",
+      checks: [[".matn shrifti 18px", (d, s) => s('.matn').fontSize === '18px'], [".matn qalin (bold)", (d, s) => parseInt(s('.matn').fontWeight, 10) >= 700], [".matn o'rtada", (d, s) => s('.matn').textAlign === 'center'], ["h2 katta harflarda", (d, s) => s('h2').textTransform === 'uppercase']] },
+    { title: "Box model: karta", desc: ".karta: ichki chekinish (padding) 20px, 2px qalinlikdagi chegara (border), burchaklari 12px yumaloq (border-radius), tashqi chekinish (margin) 30px bo'lsin.",
+      html: "<div class=\"karta\">\n  <h3>Python kursi</h3>\n  <p>Noldan boshlab o'rganing.</p>\n</div>", example: ".karta {\n  border: 2px solid #2563eb;\n}",
+      starter: ".karta {\n  \n}\n",
+      checks: [["padding 20px", (d, s) => ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].every(k => s('.karta')[k] === '20px')], ["2px chegara", (d, s) => s('.karta').borderTopWidth === '2px' && s('.karta').borderTopStyle !== 'none'], ["Burchaklar 12px", (d, s) => s('.karta').borderTopLeftRadius === '12px'], ["margin 30px", (d, s) => ['marginTop', 'marginLeft'].every(k => s('.karta')[k] === '30px')]] },
+    { title: "Tugma", desc: ".tugma: fon rangi ko'k (#2563eb), matni oq (white), chegarasiz (border: none), padding 12px 24px, burchaklari 8px.",
+      html: "<button class=\"tugma\">Kursga yozilish</button>", example: ".tugma {\n  padding: 12px 24px;\n}",
+      starter: ".tugma {\n  \n}\n",
+      checks: [["Fon #2563eb", (d, s) => s('.tugma').backgroundColor === 'rgb(37, 99, 235)'], ["Matn oq", (d, s) => s('.tugma').color === 'rgb(255, 255, 255)'], ["Chegarasiz", (d, s) => s('.tugma').borderTopStyle === 'none' || s('.tugma').borderTopWidth === '0px'], ["padding 12px 24px", (d, s) => s('.tugma').paddingTop === '12px' && s('.tugma').paddingLeft === '24px'], ["Burchaklar 8px", (d, s) => s('.tugma').borderTopLeftRadius === '8px']] },
+    { title: "Flexbox menyu", desc: ".menyu: havolalarni flex bilan bir qatorga joylang, oralarida teng joy qolsin (justify-content: space-between), vertikal markazlang (align-items: center), oraliq (gap) 16px bo'lsin.",
+      html: "<nav class=\"menyu\">\n  <a href=\"#\">Bosh sahifa</a>\n  <a href=\"#\">Kurslar</a>\n  <a href=\"#\">Aloqa</a>\n</nav>", example: ".menyu {\n  display: flex;\n}",
+      starter: ".menyu {\n  \n}\n",
+      checks: [["display: flex", (d, s) => s('.menyu').display === 'flex'], ["justify-content: space-between", (d, s) => s('.menyu').justifyContent === 'space-between'], ["align-items: center", (d, s) => s('.menyu').alignItems === 'center'], ["gap 16px", (d, s) => s('.menyu').columnGap === '16px']] },
+    { title: "Grid galereya", desc: ".galereya: grid bilan 3 ta teng ustun (grid-template-columns: repeat(3, 1fr)), kataklar orasi (gap) 10px. .galereya div: fon rangi #e0e7ff, padding 20px.",
+      html: "<div class=\"galereya\">\n  <div>1</div><div>2</div><div>3</div>\n  <div>4</div><div>5</div><div>6</div>\n</div>", example: ".galereya {\n  display: grid;\n}",
+      starter: ".galereya {\n  \n}\n\n.galereya div {\n  \n}\n",
+      checks: [["display: grid", (d, s) => s('.galereya').display === 'grid'], ["3 ta teng ustun", (d, s) => { const c = s('.galereya').gridTemplateColumns.trim().split(/\s+/); return c.length === 3 && c.every(x => Math.abs(parseFloat(x) - parseFloat(c[0])) < 1); }], ["gap 10px", (d, s) => s('.galereya').columnGap === '10px' && s('.galereya').rowGap === '10px'], ["Kataklar foni #e0e7ff", (d, s) => s('.galereya div').backgroundColor === 'rgb(224, 231, 255)'], ["Kataklar padding 20px", (d, s) => s('.galereya div').paddingTop === '20px']] },
+];
+Object.assign(HW_TOPIC_NAME, { html: 'HTML', css: 'CSS' });
+const HW_LANG_NAME = { python: 'Python', javascript: 'JavaScript', html: 'HTML', css: 'CSS' };
 function hwTopic(course) {
     const t = String(course.title || '').toLowerCase();
     if (/flutter|dart|mobile/.test(t)) return 'flutter';
+    if (/\bhtml\b/.test(t)) return 'html';
+    if (/\bcss\b/.test(t)) return 'css';
     if (/python|data science|machine|django|pandas/.test(t)) return 'python';
     if (/javascript|\bjs\b|react|node|vue|typescript|frontend/.test(t)) return 'javascript';
     if (/full-?stack|web|dasturlash|programming|backend/.test(t)) return 'python';
@@ -3155,7 +3269,8 @@ function hwTopic(course) {
     return ({ 'Dasturlash': 'python', 'Dizayn': 'uiux', 'Biznes': 'business', 'Chet tillari': 'english', 'SMM & Marketing': 'smm' })[course.category] || 'business';
 }
 // Dasturlash kurslarida kod vazifalari tili (Flutter: Dart brauzerda ishlamaydi, shuning uchun JavaScript)
-function hwLang(topic) { return topic === 'python' ? 'python' : (topic === 'javascript' || topic === 'flutter') ? 'javascript' : null; }
+function hwLang(topic) { return topic === 'python' ? 'python' : (topic === 'javascript' || topic === 'flutter') ? 'javascript' : (topic === 'html' || topic === 'css') ? topic : null; }
+function hwIsWeb(lang) { return lang === 'html' || lang === 'css'; }
 function hwTasks(course) {
     const topic = hwTopic(course), lang = hwLang(topic);
     if (lang) return HW_CODE[lang].map(t => Object.assign({ kind: 'code', lang }, t));
@@ -3204,7 +3319,7 @@ function renderTasks(container) {
         return `<div class="${hwCard} p-6 space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0"><h3 translate="no" class="text-lg font-bold text-gray-900 dark:text-white">${escapeHtml(c.title)}</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"><span translate="no">${escapeHtml(HW_TOPIC_NAME[topic])}</span>${lang ? ` · <span>kod muharriri</span> <span translate="no">(${lang === 'python' ? 'Python' : 'JavaScript'})</span>` : ''}</p></div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"><span translate="no">${escapeHtml(HW_TOPIC_NAME[topic])}</span>${lang ? ` · <span>kod muharriri</span> <span translate="no">(${HW_LANG_NAME[lang]})</span>` : ''}</p></div>
                 <span class="text-xs font-bold px-3 py-1 rounded-full ${done === tasks.length ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'}"><span>${done}/${tasks.length}</span> <span>vazifa</span></span>
             </div>
             <div class="flex flex-wrap gap-3">${step(1, 'Test', passed, quizSub, !passed)}${step(2, 'Vazifalar', done === tasks.length, `<span>${done}/${tasks.length}</span> <span>bajarildi</span>${passed ? '' : ' · <span>test topshirilgach ochiladi</span>'}`, passed && done < tasks.length)}</div>
@@ -3359,7 +3474,8 @@ function hwStopEditor() {
 function hwGetCode() { return hwEd ? hwEd.getValue() : ''; }
 function renderCodeTask(container, course, i) {
     const tasks = hwTasks(course), t = tasks[i], st = hwGet(course.id), lang = t.lang;
-    const file = lang === 'python' ? 'main.py' : 'main.js';
+    const file = { python: 'main.py', javascript: 'main.js', html: 'index.html', css: 'style.css' }[lang], web = hwIsWeb(lang);
+    const icon = { python: ['fa-python', '#4b8bbe'], javascript: ['fa-js', '#f0db4f'], html: ['fa-html5', '#e34c26'], css: ['fa-css3-alt', '#2965f1'] }[lang];
     const code = st.code[i] !== undefined ? st.code[i] : t.starter;
     const prev = i > 0 ? `#/homework/${course.id}/${i - 1}` : '', next = i < tasks.length - 1 ? `#/homework/${course.id}/${i + 1}` : '';
     container.innerHTML = `<div class="py-6">
@@ -3380,18 +3496,24 @@ function renderCodeTask(container, course, i) {
                     <div class="text-[11px] font-bold tracking-wide" style="color:#bbbbbb"><span>VAZIFA</span> ${i + 1}</div>
                     <h2 translate="no" class="text-base font-bold text-white">${escapeHtml(t.title)}</h2>
                     <p translate="no" class="leading-relaxed" style="color:#cccccc">${escapeHtml(t.desc)}</p>
+                    ${t.html ? `<div><div class="text-[11px] font-bold tracking-wide mb-1" style="color:#bbbbbb"><span translate="no">index.html</span> · <span>SAHIFA KODI (O'ZGARMAYDI)</span></div><pre translate="no" class="text-xs p-3 rounded-md whitespace-pre-wrap" style="background:#1e1e1e;color:#ce9178">${escapeHtml(t.html)}</pre></div>` : ''}
                     <div><div class="text-[11px] font-bold tracking-wide mb-1" style="color:#bbbbbb">MISOL</div><pre translate="no" class="text-xs p-3 rounded-md whitespace-pre-wrap" style="background:#1e1e1e;color:#9cdcfe">${escapeHtml(t.example)}</pre></div>
                     <div id="hw-status" class="text-sm">${st.done[i] ? '<span class="font-semibold" style="color:#89d185"><i class="fa-solid fa-circle-check mr-1"></i><span>Bajarildi</span></span>' : ''}</div>
                 </aside>
                 <section class="min-w-0 flex flex-col">
                     <div class="flex items-center h-9 text-xs" style="background:#2d2d2d">
-                        <span class="flex items-center gap-2 px-4 h-full border-t-2" style="background:#1e1e1e;border-color:#0078d4;color:#ffffff"><i class="fa-brands ${lang === 'python' ? 'fa-python' : 'fa-js'}" style="color:${lang === 'python' ? '#4b8bbe' : '#f0db4f'}"></i><span translate="no">${file}</span></span>
+                        <span class="flex items-center gap-2 px-4 h-full border-t-2" style="background:#1e1e1e;border-color:#0078d4;color:#ffffff"><i class="fa-brands ${icon[0]}" style="color:${icon[1]}"></i><span translate="no">${file}</span></span>
                         <span class="ml-auto flex items-center gap-1 pr-2">
                             <button id="hw-run" onclick="hwRun('run')" class="px-3 py-1 rounded text-xs font-semibold hover:bg-[#3c3c3c]" style="color:#cccccc"><i class="fa-solid fa-play mr-1" style="color:#89d185"></i><span>Ishga tushirish</span></button>
                             <button id="hw-check" onclick="hwRun('check')" class="px-3 py-1 rounded text-xs font-bold text-white" style="background:#0e639c"><i class="fa-solid fa-check mr-1"></i><span>Tekshirish</span></button>
                         </span>
                     </div>
-                    <div id="hw-editor" class="relative" style="height:380px"></div>
+                    ${web ? `<div class="grid xl:grid-cols-2">
+                        <div id="hw-editor" class="relative" style="height:380px"></div>
+                        <div class="flex flex-col border-t xl:border-t-0 xl:border-l border-[#3c3c3c]" style="height:380px">
+                            <div class="flex items-center gap-2 px-3 h-8 text-[11px] font-bold tracking-wide shrink-0" style="background:#252526;color:#bbbbbb"><i class="fa-solid fa-globe"></i><span>KO'RINISH</span></div>
+                            <iframe id="hw-preview" title="Ko'rinish" sandbox="allow-same-origin" class="flex-1 w-full" style="border:0;background:#fff"></iframe>
+                        </div></div>` : `<div id="hw-editor" class="relative" style="height:380px"></div>`}
                     <div class="border-t border-[#3c3c3c]">
                         <div class="flex items-center gap-4 px-4 h-8 text-[11px] font-bold tracking-wide" style="color:#e7e7e7"><span class="border-b border-[#e7e7e7] pb-1">TERMINAL</span><button onclick="hwClearTerm()" class="ml-auto font-normal hover:text-white" style="color:#bbbbbb" aria-label="Tozalash"><i class="fa-solid fa-ban"></i></button></div>
                         <pre id="hw-term" translate="no" class="px-4 pb-3 text-xs overflow-auto whitespace-pre-wrap" style="height:170px;font-family:Consolas,'Courier New',monospace;color:#cccccc"></pre>
@@ -3400,12 +3522,13 @@ function renderCodeTask(container, course, i) {
             </div>
             <div class="flex items-center gap-4 px-3 h-6 text-[11px] text-white" style="background:#007acc">
                 <span><i class="fa-solid fa-code-branch mr-1"></i>main</span>
-                <span id="hw-pos" class="ml-auto"></span><span>UTF-8</span><span translate="no">${lang === 'python' ? 'Python 3' : 'JavaScript'}</span>
+                <span id="hw-pos" class="ml-auto"></span><span>UTF-8</span><span translate="no">${lang === 'python' ? 'Python 3' : HW_LANG_NAME[lang]}</span>
             </div>
         </div>
     </div>`;
     hwEdCtx = { id: course.id, i, lang, t };
-    hwTerm(lang === 'python' ? "Python brauzerning o'zida ishlaydi. Birinchi ishga tushirishda u bir necha soniya yuklanadi." : "Kod brauzerning o'zida ishlaydi.", 'info');
+    hwTerm(web ? "Ko'rinish yozganingiz sari yangilanadi. Tayyor bo'lsa, \"Tekshirish\" tugmasini bosing." : lang === 'python' ? "Python brauzerning o'zida ishlaydi. Birinchi ishga tushirishda u bir necha soniya yuklanadi." : "Kod brauzerning o'zida ishlaydi.", 'info');
+    if (web) hwPreview();
     const el = document.getElementById('hw-editor');
     const fallback = () => {
         if (!document.getElementById('hw-editor') || hwEdCtx === null || hwEdCtx.id !== course.id || hwEdCtx.i !== i) return;
@@ -3431,7 +3554,7 @@ function renderCodeTask(container, course, i) {
 }
 function hwSaveDraft() {
     clearTimeout(hwSaveT);
-    hwSaveT = setTimeout(() => { if (!hwEdCtx) return; const st = hwGet(hwEdCtx.id); st.code[hwEdCtx.i] = hwGetCode(); hwSet(hwEdCtx.id, st); }, 400);
+    hwSaveT = setTimeout(() => { if (!hwEdCtx) return; const st = hwGet(hwEdCtx.id); st.code[hwEdCtx.i] = hwGetCode(); hwSet(hwEdCtx.id, st); if (hwIsWeb(hwEdCtx.lang)) hwPreview(); }, 400);
 }
 function hwTerm(text, kind) {
     const t = document.getElementById('hw-term'); if (!t) return;
@@ -3512,8 +3635,47 @@ function hwPyError(msg) {
     const i = lines.findIndex(l => l.includes('File "<exec>"'));
     return (i >= 0 ? lines.slice(i) : lines.slice(-3)).join('\n').trim();
 }
+// --- HTML/CSS: natija iframe'da ko'rinadi, tekshiruv sahifaning o'zini o'qiydi (skriptlar ishlamaydi) ---
+function hwPreviewDoc(ctx, code) {
+    if (ctx.lang !== 'css') return code;
+    return '<!DOCTYPE html><html lang="uz"><head><meta charset="UTF-8"><style>\n' + code.replace(/<\/style/gi, '<\\/style') + '\n</style></head><body>\n' + ctx.t.html + '\n</body></html>';
+}
+function hwPreview(cb) {
+    const f = document.getElementById('hw-preview'), ctx = hwEdCtx; if (!f || !ctx) return;
+    let fired = false;
+    const go = () => { if (fired) return; fired = true; if (cb && hwEdCtx === ctx) cb(f); };
+    f.onload = go;
+    if (cb) setTimeout(go, 3000);
+    f.srcdoc = hwPreviewDoc(ctx, hwGetCode());
+}
+function hwRunWeb(mode) {
+    const ctx = hwEdCtx, code = hwGetCode(), file = ctx.lang === 'css' ? 'style.css' : 'index.html';
+    hwClearTerm();
+    hwTerm('$ ' + (mode === 'check' ? 'tekshiruv ' : 'live-preview ') + file, 'head');
+    hwPreview(f => {
+        if (mode !== 'check') { hwTerm("Ko'rinish yangilandi.", 'ok'); return; }
+        const d = f.contentDocument;
+        if (!d || !d.body) { hwTerm("Sahifani o'qib bo'lmadi. Qayta urinib ko'ring.", 'err'); return; }
+        const view = d.defaultView || window;
+        const s = sel => { const el = d.querySelector(sel); return el ? view.getComputedStyle(el) : {}; };
+        hwTerm('— Sinovlar —', 'head');
+        const R = ctx.t.checks.map(([label, fn]) => { let ok = false; try { ok = !!fn(d, s); } catch (e) { } hwTerm((ok ? '✓ ' : '✗ ') + label, ok ? 'ok' : 'err'); return ok; });
+        hwFinishCheck(ctx, code, R.filter(Boolean).length, R.length);
+    });
+}
+function hwFinishCheck(ctx, code, okCount, total) {
+    const st = hwGet(ctx.id); st.code[ctx.i] = code;
+    if (okCount === total) {
+        if (!st.done[ctx.i]) st.done[ctx.i] = new Date().toISOString();
+        hwTerm(`Barcha ${total} ta sinovdan o'tdi! Vazifa bajarildi.`, 'ok');
+        const s = document.getElementById('hw-status'); if (s) s.innerHTML = '<span class="font-semibold" style="color:#89d185"><i class="fa-solid fa-circle-check mr-1"></i><span>Bajarildi</span></span>';
+    } else hwTerm(`${okCount}/${total} ta sinovdan o'tdi. Kodni tuzatib, qayta tekshiring.`, 'err');
+    hwSet(ctx.id, st);
+    if (window.applyI18nAll) window.applyI18nAll();
+}
 function hwRun(mode) {
     if (!hwEdCtx) return;
+    if (hwIsWeb(hwEdCtx.lang)) { hwRunWeb(mode); return; }
     const ctx = hwEdCtx, code = hwGetCode(), rec = hwWorker(ctx.lang);
     if (rec.busy) return;
     rec.busy = true;
@@ -3542,15 +3704,7 @@ function hwRun(mode) {
             const exp = ctx.lang === 'python' ? hwPyRepr(tests[k][1]) : JSON.stringify(tests[k][1]);
             hwTerm((r.ok ? '✓ ' : '✗ ') + call + ' → ' + (r.err ? r.err : r.got) + (r.ok ? '' : '   (kutilgan: ' + exp + ')'), r.ok ? 'ok' : 'err');
         });
-        const passed = R.length === tests.length && R.every(r => r.ok);
-        const st = hwGet(ctx.id); st.code[ctx.i] = code;
-        if (passed) {
-            if (!st.done[ctx.i]) st.done[ctx.i] = new Date().toISOString();
-            hwTerm(`Barcha ${tests.length} ta sinovdan o'tdi! Vazifa bajarildi.`, 'ok');
-            const s = document.getElementById('hw-status'); if (s) s.innerHTML = '<span class="font-semibold" style="color:#89d185"><i class="fa-solid fa-circle-check mr-1"></i><span>Bajarildi</span></span>';
-        } else hwTerm(`${R.filter(r => r.ok).length}/${tests.length} ta sinovdan o'tdi. Kodni tuzatib, qayta tekshiring.`, 'err');
-        hwSet(ctx.id, st);
-        if (window.applyI18nAll) window.applyI18nAll();
+        hwFinishCheck(ctx, code, R.length === tests.length ? R.filter(r => r.ok).length : 0, tests.length);
     };
     rec.w.addEventListener('message', onMsg);
     // Python yuklanishi uzoq bo'lishi mumkin: yuklanish uchun alohida chegara (60 s)
@@ -4351,6 +4505,16 @@ function handleEditNameSubmit(e) {
            kurs nomlari, alert/confirm, placeholder) avtomatik tarjima qiladi. */
 (function () {
     const D = [
+        ["HTML asoslari: birinchi veb-sahifa", "HTML Basics: Your First Web Page", "Основы HTML: первая веб-страница"],
+        ["CSS: zamonaviy dizayn, Flexbox va Grid", "CSS: Modern Styling, Flexbox and Grid", "CSS: современный дизайн, Flexbox и Grid"],
+        ["JavaScript: noldan dasturlash", "JavaScript: Programming from Scratch", "JavaScript: программирование с нуля"],
+        ["Veb-sahifalar qanday tuzilishini noldan o'rganish kursi: HTML teglari, sarlavha va matn, ro'yxatlar, havola va rasmlar, jadvallar, formalar hamda semantik teglar. Kurs oxirida o'zingizning birinchi veb-sahifangizni yaratasiz.", "A from-scratch course on how web pages are built: HTML tags, headings and text, lists, links and images, tables, forms and semantic tags. By the end you will build your own first web page.", "Курс с нуля о том, как устроены веб-страницы: теги HTML, заголовки и текст, списки, ссылки и изображения, таблицы, формы и семантические теги. В конце вы создадите свою первую веб-страницу."],
+        ["Veb-sahifalarni chiroyli va zamonaviy qilib bezash kursi: selektorlar, ranglar va shriftlar, box model (padding, margin, border), Flexbox va Grid bilan joylashtirish. HTML asoslarini bilganlar uchun keyingi qadam.", "A course on styling web pages beautifully and in a modern way: selectors, colors and fonts, the box model (padding, margin, border), layout with Flexbox and Grid. The next step for those who know HTML basics.", "Курс о красивом и современном оформлении веб-страниц: селекторы, цвета и шрифты, блочная модель (padding, margin, border), раскладка с Flexbox и Grid. Следующий шаг для тех, кто знает основы HTML."],
+        ["JavaScript dasturlash tilini noldan o'rganish kursi: o'zgaruvchilar, shartlar, sikllar, funksiyalar va massivlar. Har bir mavzu brauzerda kod yozib, natijani darhol ko'rish orqali mustahkamlanadi.", "A course on learning the JavaScript programming language from scratch: variables, conditions, loops, functions and arrays. Each topic is reinforced by writing code in the browser and seeing the result right away.", "Курс изучения языка программирования JavaScript с нуля: переменные, условия, циклы, функции и массивы. Каждая тема закрепляется написанием кода в браузере с мгновенным результатом."],
+        ["MISOL", "EXAMPLE", "ПРИМЕР"],
+        ["KO'RINISH", "PREVIEW", "ПРОСМОТР"],
+        ["SAHIFA KODI (O'ZGARMAYDI)", "PAGE CODE (READ-ONLY)", "КОД СТРАНИЦЫ (НЕ МЕНЯЕТСЯ)"],
+        ["Ko'rinish", "Preview", "Просмотр"],
         ["Uyga vazifalar", "Homework", "Домашние задания"],
         ["Uyga vazifalarni ko'rish uchun tizimga kiring", "Log in to see your homework", "Войдите, чтобы увидеть домашние задания"],
         ["Har bir kurs bo'yicha avval test, keyin vazifalar. Dasturlash kurslarida vazifalar kod muharririda bajariladi.", "For each course: first a test, then tasks. In programming courses, tasks are done in a code editor.", "Для каждого курса: сначала тест, затем задания. В курсах программирования задания выполняются в редакторе кода."],
