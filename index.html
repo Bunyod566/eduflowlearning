@@ -1377,6 +1377,7 @@ function initCloud() {
             cloudState = 'on';
             localStorage.setItem(USERS_KEY, JSON.stringify(list)); // kesh
             mergeCloudPurchases(list);
+            syncProFromCloud(list);
 
         }, err => {
             console.error('Firestore xatosi:', err);
@@ -1389,7 +1390,9 @@ function initCloud() {
     }
 }
 
-function cloudUpsertUser(user, registeredAt) {
+// PRO holati uchun Firestore asosiy manba. Brauzerdagi nusxa PRO ni faqat
+// sotib olish yoki muddat tugashida (writePro = true) bulutga yozadi.
+function cloudUpsertUser(user, registeredAt, writePro) {
     if (!cloudDb) return;
     // Hujjat ID si birinchi ro'yxatdan o'tgan emaildan olinadi va o'zgarmaydi
     if (!user.cloudId) {
@@ -1399,21 +1402,46 @@ function cloudUpsertUser(user, registeredAt) {
         }
     }
     const ref = cloudDb.collection('users').doc(user.cloudId);
-    const data = { name: user.name, email: user.email.trim(), isPro: !!user.isPro };
-    if (user.proUntil) { data.proPlan = user.proPlan || 'monthly'; data.proUntil = user.proUntil; }
+    const data = { name: user.name, email: user.email.trim() };
+    const pro = { isPro: !!user.isPro };
+    if (user.proUntil) { pro.proPlan = user.proPlan || 'monthly'; pro.proUntil = user.proUntil; }
+    if (writePro) {
+        // Darhol yoziladi, shunda keyingi snapshot xaridni bekor qilib qo'ymaydi
+        Object.assign(data, pro);
+        ref.set(data, { merge: true }).catch(err => { console.error('Firestore yozish xatosi:', err); cloudState = 'error'; });
+        return;
+    }
     ref.get().then(doc => {
         if (doc.exists) {
             const d = doc.data();
             if (d.deleted) return; // o'chirilgan akkaunt
-            if (d.name === data.name && d.email === data.email && !!d.isPro === data.isPro && (!data.proUntil || d.proUntil === data.proUntil)) return; // o'zgarish yo'q
+            if (d.name === data.name && d.email === data.email) return; // o'zgarish yo'q
         } else {
+            Object.assign(data, pro);
             data.registeredAt = registeredAt || new Date().toISOString();
         }
         return ref.set(data, { merge: true });
     }).catch(err => { console.error('Firestore yozish xatosi:', err); cloudState = 'error'; });
 }
 
-function registerUserInRegistry(user, oldEmail) {
+// Bulutdagi PRO holatini joriy foydalanuvchiga ko'chirish (admin olib tashlasa yoki boshqa qurilmada sotib olinsa)
+function syncProFromCloud(cloudUsers) {
+    if (!currentUser || currentUser.isAdmin || !currentUser.email) return;
+    const key = currentUser.email.trim().toLowerCase();
+    const me = cloudUsers.find(u => !u.deleted && (u.email || '').toLowerCase() === key);
+    if (!me) return;
+    const isPro = isProActive(me);
+    const proUntil = isPro ? (me.proUntil || null) : null;
+    if (!!currentUser.isPro === isPro && (currentUser.proUntil || null) === proUntil) return;
+    currentUser.isPro = isPro;
+    if (proUntil) { currentUser.proUntil = proUntil; currentUser.proPlan = me.proPlan || 'monthly'; }
+    else { delete currentUser.proUntil; delete currentUser.proPlan; }
+    localStorage.setItem('eduflow_current_user', JSON.stringify(currentUser));
+    updateHeaderAuthUI();
+    if (currentView === 'pricing') navigateTo('pricing');
+}
+
+function registerUserInRegistry(user, oldEmail, writePro) {
     if (!user || user.isAdmin || !user.email) return;
     const list = getUsers();
     const lookup = (oldEmail || user.email).trim().toLowerCase();
@@ -1425,16 +1453,20 @@ function registerUserInRegistry(user, oldEmail) {
         dirty = true;
     } else {
         registeredAt = list[i].registeredAt;
-        if (list[i].name !== user.name || list[i].email !== user.email.trim() || !!list[i].isPro !== !!user.isPro || (user.proUntil && list[i].proUntil !== user.proUntil)) {
+        // Bulut ulangan bo'lsa, PRO faqat sotib olish/muddat tugashida o'zgaradi
+        const proWrite = writePro || !cloudDb;
+        if (list[i].name !== user.name || list[i].email !== user.email.trim() || (proWrite && (!!list[i].isPro !== !!user.isPro || (user.proUntil && list[i].proUntil !== user.proUntil)))) {
             list[i].name = user.name;
             list[i].email = user.email.trim();
-            list[i].isPro = !!user.isPro;
-            if (user.proUntil) { list[i].proPlan = user.proPlan || 'monthly'; list[i].proUntil = user.proUntil; }
+            if (proWrite) {
+                list[i].isPro = !!user.isPro;
+                if (user.proUntil) { list[i].proPlan = user.proPlan || 'monthly'; list[i].proUntil = user.proUntil; }
+            }
             dirty = true;
         }
     }
     if (dirty) saveUsers(list);
-    cloudUpsertUser(user, registeredAt);
+    cloudUpsertUser(user, registeredAt, writePro);
 }
 
 function fmtDate(v) {
@@ -4546,13 +4578,13 @@ function enforceProExpiry() {
         currentUser.proPlan = 'monthly';
         currentUser.proUntil = addMonths(new Date(), 1).toISOString();
         persistCurrentUser();
-        registerUserInRegistry(currentUser);
+        registerUserInRegistry(currentUser, null, true);
         return;
     }
     if (new Date(currentUser.proUntil) <= new Date()) {
         currentUser.isPro = false;
         persistCurrentUser();
-        registerUserInRegistry(currentUser);
+        registerUserInRegistry(currentUser, null, true);
         updateHeaderAuthUI();
         alert("PRO obunangiz muddati tugadi. Yangilash uchun \"PRO Tariflar\" bo'limiga o'ting.");
     }
@@ -4608,7 +4640,7 @@ function processPremiumCheckout() {
     currentUser.proPlan = selectedProPlan;
     currentUser.proUntil = until.toISOString();
     persistCurrentUser();
-    registerUserInRegistry(currentUser);
+    registerUserInRegistry(currentUser, null, true);
     updateHeaderAuthUI();
     closePremiumModal();
     alert(`Tabriklaymiz! PRO (${plan.label}) faollashtirildi. Amal qilish muddati: ${fmtDate(until)} gacha.`);
