@@ -189,6 +189,7 @@ function hwLoadMonaco() {
     return monacoPromise;
 }
 function hwStopEditor() {
+    hwCloseTaskModal();
     if (hwEd && hwEd.dispose) { try { hwEd.dispose(); } catch (e) { } }
     hwEd = null; hwEdCtx = null;
 }
@@ -214,7 +215,8 @@ function renderCodeTask(container, course, i) {
             </div>
             <div class="grid lg:grid-cols-[20rem_1fr]">
                 <aside class="p-4 text-sm space-y-3 lg:border-r border-[#3c3c3c]" style="background:#252526">
-                    <div class="text-[11px] font-bold tracking-wide" style="color:#bbbbbb"><span>VAZIFA</span> ${i + 1}</div>
+                    <div class="flex items-center gap-2"><div class="text-[11px] font-bold tracking-wide" style="color:#bbbbbb"><span>VAZIFA</span> ${i + 1}</div>
+                    <button onclick="hwShowTaskModal()" class="ml-auto text-xs font-semibold hover:underline" style="color:#4fc1ff"><i class="fa-solid fa-circle-info mr-1"></i><span>Vazifani ko'rish</span></button></div>
                     <h2 translate="no" class="text-base font-bold text-white">${escapeHtml(t.title)}</h2>
                     <p translate="no" class="leading-relaxed" style="color:#cccccc">${escapeHtml(t.desc)}</p>
                     ${t.html ? `<div><div class="text-[11px] font-bold tracking-wide mb-1" style="color:#bbbbbb"><span translate="no">index.html</span> · <span>SAHIFA KODI (O'ZGARMAYDI)</span></div><pre translate="no" class="text-xs p-3 rounded-md whitespace-pre-wrap" style="background:#1e1e1e;color:#ce9178">${escapeHtml(t.html)}</pre></div>` : ''}
@@ -248,6 +250,8 @@ function renderCodeTask(container, course, i) {
         </div>
     </div>`;
     hwEdCtx = { id: course.id, i, lang, t };
+    // Vazifa endi boshlanayotgan bo'lsa (hali kod yozilmagan va bajarilmagan), shartini oynada ko'rsatamiz
+    if (!st.done[i] && st.code[i] === undefined) hwShowTaskModal();
     hwTerm(web ? "Ko'rinish yozganingiz sari yangilanadi. Tayyor bo'lsa, \"Tekshirish\" tugmasini bosing." : lang === 'python' ? "Python brauzerning o'zida ishlaydi. Birinchi ishga tushirishda u bir necha soniya yuklanadi." : "Kod brauzerning o'zida ishlaydi.", 'info');
     if (web) hwPreview();
     const el = document.getElementById('hw-editor');
@@ -273,6 +277,52 @@ function renderCodeTask(container, course, i) {
     }).catch(fallback);
     if (window.applyI18nAll) window.applyI18nAll();
 }
+// --- "Sening vazifang" oynasi: kod vazifasini boshlaganda vazifa sharti ---
+function hwShowTaskModal() {
+    if (!hwEdCtx) return;
+    hwCloseTaskModal();
+    const { t, i, lang } = hwEdCtx, web = hwIsWeb(lang);
+    const steps = [
+        web ? "Kodni muharrirda yozing: o'ng tomondagi \"Ko'rinish\" oynasida natija darhol chiqadi." : "Kodni muharrirda yozing va \"Ishga tushirish\" tugmasi bilan sinab ko'ring.",
+        "Tayyor bo'lsa, \"Tekshirish\" tugmasini bosing.",
+        "Kod barcha sinovlardan o'tsa, vazifa bajarilgan hisoblanadi.",
+    ];
+    const m = document.createElement('div');
+    m.id = 'hw-task-modal';
+    m.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4';
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'hw-task-modal-title');
+    m.innerHTML = `<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-700 flex items-center gap-3">
+            <span class="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-code text-xl"></i></span>
+            <div class="min-w-0"><h2 id="hw-task-modal-title" class="text-2xl font-black text-gray-900 dark:text-white">Sening vazifang</h2>
+            <div class="text-sm text-gray-500 dark:text-gray-400"><span>Vazifa</span> ${i + 1}: <span translate="no">${escapeHtml(t.title)}</span></div></div>
+            <button onclick="hwCloseTaskModal()" class="ml-auto self-start text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label="Yopish"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+        <div class="px-6 py-5 space-y-4">
+            <div><div class="text-xs font-bold tracking-wide text-gray-500 dark:text-gray-400 mb-1">NIMA QILISH KERAK</div>
+            <p translate="no" class="text-gray-800 dark:text-gray-100 leading-relaxed">${escapeHtml(t.desc)}</p></div>
+            ${t.example ? `<div><div class="text-xs font-bold tracking-wide text-gray-500 dark:text-gray-400 mb-1">MISOL</div>
+            <pre translate="no" class="text-sm p-3 rounded-lg whitespace-pre-wrap bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700" style="font-family:Consolas,'Courier New',monospace">${escapeHtml(t.example)}</pre></div>` : ''}
+            <div><div class="text-xs font-bold tracking-wide text-gray-500 dark:text-gray-400 mb-2">QANDAY BAJARILADI</div>
+            <ol class="space-y-2">${steps.map((s, k) => `<li class="flex gap-3 text-sm text-gray-700 dark:text-gray-200"><span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${k + 1}</span><span>${s}</span></li>`).join('')}</ol></div>
+        </div>
+        <div class="px-6 pb-6"><button id="hw-task-modal-start" onclick="hwCloseTaskModal()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl"><i class="fa-solid fa-play mr-1"></i><span>Vazifani boshlash</span></button></div>
+    </div>`;
+    m.addEventListener('mousedown', e => { if (e.target === m) hwCloseTaskModal(); });
+    document.addEventListener('keydown', hwTaskModalKey);
+    document.body.appendChild(m);
+    if (window.applyI18nAll) window.applyI18nAll();
+    const b = document.getElementById('hw-task-modal-start'); if (b) b.focus();
+}
+function hwTaskModalKey(e) { if (e.key === 'Escape') hwCloseTaskModal(); }
+function hwCloseTaskModal() {
+    const m = document.getElementById('hw-task-modal');
+    document.removeEventListener('keydown', hwTaskModalKey);
+    if (!m) return;
+    m.remove();
+    if (hwEd && hwEd.focus) { try { hwEd.focus(); } catch (e) { } }
+}
+
 function hwSaveDraft() {
     clearTimeout(hwSaveT);
     hwSaveT = setTimeout(() => { if (!hwEdCtx) return; const st = hwGet(hwEdCtx.id); st.code[hwEdCtx.i] = hwGetCode(); hwSet(hwEdCtx.id, st); if (hwIsWeb(hwEdCtx.lang)) hwPreview(); }, 400);
