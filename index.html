@@ -2260,6 +2260,7 @@ function renderHome(container) {
 function renderPricingPage(container) {
     const t = i18n[currentLang];
     const pt = proPlanTexts[currentLang] || proPlanTexts.uz;
+    const hasPro = isProActive(currentUser);
     container.innerHTML = `
                 <div class="max-w-5xl mx-auto py-8">
                     <div class="text-center max-w-2xl mx-auto mb-12">
@@ -2326,13 +2327,19 @@ function renderPricingPage(container) {
                                 </ul>
                             </div>
 
-                            <div class="space-y-3">
-                                <button onclick="openPremiumModal('monthly')" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-gray-950 font-black rounded-xl shadow-lg transition flex items-center justify-center gap-2">
-                                    <i class="fa-solid fa-bolt"></i> ${pt.m}
-                                </button>
-                                <button onclick="openPremiumModal('yearly')" class="w-full py-3.5 border-2 border-amber-400 text-amber-300 hover:bg-amber-400/10 font-black rounded-xl transition flex items-center justify-center gap-2">
-                                    <i class="fa-solid fa-calendar-check"></i> ${pt.y}
-                                </button>
+                            <div class="relative">
+                                <div class="space-y-3${hasPro ? ' opacity-30 blur-[1px] pointer-events-none select-none' : ''}"${hasPro ? ' aria-hidden="true"' : ''}>
+                                    <button ${hasPro ? 'disabled tabindex="-1"' : `onclick="openPremiumModal('monthly')"`} class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-gray-950 font-black rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-bolt"></i> ${pt.m}
+                                    </button>
+                                    <button ${hasPro ? 'disabled tabindex="-1"' : `onclick="openPremiumModal('yearly')"`} class="w-full py-3.5 border-2 border-amber-400 text-amber-300 hover:bg-amber-400/10 font-black rounded-xl transition flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-calendar-check"></i> ${pt.y}
+                                    </button>
+                                </div>
+                                ${hasPro ? `<div class="absolute inset-0 rounded-xl bg-gray-900/80 border-2 border-amber-500 flex flex-col items-center justify-center text-center px-3">
+                                    <div class="text-2xl font-black text-amber-400 flex items-center gap-2"><i class="fa-solid fa-crown"></i> ${pt.owned}</div>
+                                    ${proStatusText(currentUser) ? `<div class="text-xs text-gray-300 mt-1">${proStatusText(currentUser)}</div>` : ''}
+                                </div>` : ''}
                             </div>
                         </div>
 
@@ -4516,9 +4523,9 @@ const PRO_PLANS = {
     yearly: { price: 360000, months: 12, label: '1 yillik' }
 };
 const proPlanTexts = {
-    uz: { m: "1 oylik \u2014 30,000 UZS", y: "1 yillik \u2014 360,000 UZS", yr: "yoki 360,000 UZS / yil" },
-    en: { m: "1 month \u2014 30,000 UZS", y: "1 year \u2014 360,000 UZS", yr: "or 360,000 UZS / year" },
-    ru: { m: "1 \u043c\u0435\u0441\u044f\u0446 \u2014 30,000 UZS", y: "1 \u0433\u043e\u0434 \u2014 360,000 UZS", yr: "\u0438\u043b\u0438 360,000 UZS / \u0433\u043e\u0434" }
+    uz: { m: "1 oylik \u2014 30,000 UZS", y: "1 yillik \u2014 360,000 UZS", yr: "yoki 360,000 UZS / yil", owned: "Sizda" },
+    en: { m: "1 month \u2014 30,000 UZS", y: "1 year \u2014 360,000 UZS", yr: "or 360,000 UZS / year", owned: "You have it" },
+    ru: { m: "1 \u043c\u0435\u0441\u044f\u0446 \u2014 30,000 UZS", y: "1 \u0433\u043e\u0434 \u2014 360,000 UZS", yr: "\u0438\u043b\u0438 360,000 UZS / \u0433\u043e\u0434", owned: "\u0423 \u0432\u0430\u0441 \u0435\u0441\u0442\u044c" }
 };
 let selectedProPlan = 'monthly';
 
@@ -4570,6 +4577,11 @@ function openPremiumModal(plan) {
         openAuthModal();
         return;
     }
+    // PRO allaqachon faol bo'lsa, qayta sotib olishga ruxsat yo'q
+    if (isProActive(currentUser)) {
+        navigateTo('pricing');
+        return;
+    }
     selectProPlan(plan && PRO_PLANS[plan] ? plan : selectedProPlan);
     const st = document.getElementById('premium-current-status');
     if (st) {
@@ -4586,6 +4598,7 @@ function closePremiumModal() {
 
 function processPremiumCheckout() {
     if (!currentUser) return;
+    if (isProActive(currentUser)) { closePremiumModal(); navigateTo('pricing'); return; }
     const plan = PRO_PLANS[selectedProPlan];
     const now = new Date();
     // Faol PRO bo'lsa, muddat joriy tugash sanasidan uzayadi
