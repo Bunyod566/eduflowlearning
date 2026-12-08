@@ -1,0 +1,207 @@
+// EduFlow: Matnlar lug'ati (uz / en / ru)
+
+// EduFlow: asosiy dastur (barcha sahifalar uchun umumiy)
+// TRANSLATIONS DICTIONARY
+const i18n = {
+    uz: {
+        navCatalog: "Kurslar Katalogi",
+        navPricing: "PRO Tariflar",
+        navTasks: "Uyga vazifalar",
+        navContact: "Aloqa",
+        proActive: "PRO Faol",
+        proSubscribe: "PRO Obuna (30k/oy)",
+        loginBtn: "Kirish",
+        registerBtn: "Akkaunt yaratish",
+
+        heroBadge: "Online EdTech Platforma",
+        heroTitle: "Kelajak Kasblarini <span class='text-blue-600 dark:text-blue-400'>Biz Bilan</span> O'rganing!",
+        heroDesc: "100+ dan ortiq interaktiv video kurslar, tajribali ustozlar va amaliy topshiriqlar bilan o'z karyerangizni yangi bosqichga olib chiqing.",
+        siteRating: "EduFlow reytingi",
+        siteRatingCount: "{n} ta sharx asosida",
+        siteRatingNone: "Hali baholar yo'q",
+        btnExplore: "Kurslarni Ko'rish",
+        btnProHero: "PRO Obuna (30k/oy)",
+
+        statCourses: "Interaktiv Kurslar",
+        statStudents: "Faol Talabalar",
+        statMentors: "Professional Mentorlar",
+        statSuccess: "Muvaffaqiyat Darajasi",
+
+        popularCourses: "Ommabop Kurslar",
+        popularDesc: "Talabalarimiz tomonidan eng yuqori baholangan darsliklar",
+        seeAll: "Barchasini ko'rish &rarr;",
+
+        cartAdded: "Savatchada",
+        cartAdd: "Qo'shish",
+        reviews: "sharhlar",
+
+        // Pricing Page
+        pricingBadge: "Obuna Va Tariflar",
+        pricingTitle: "EduFlow PRO bilan bilimingizni chegarasiz oshiring",
+        pricingDesc: "Cheksiz bilim olish, barcha 100+ kurslarga kirish va sertifikatlarga ega bo'lish uchun o'zingizga mos statusni tanlang.",
+        freeStatus: "Tekin (Oddiy) Status",
+        freeBadge: "Boshlang'ich",
+        freeSub: "Platforma bilan tanishish va muayyan kurslarni alohida xarid qilish uchun",
+        freePrice: "0 UZS / abadiy",
+        freeF1: "Platformadan ro'yxatdan o'tish",
+        freeF2: "Bepul ochiq darslarni ko'rish",
+        freeF3: "Har bir kursni alohida sotib olish kerak",
+        freeF4: "Sertifikatlar uchun alohida to'lov",
+        freeF5: "Ustozlar bilan shaxsiy muloqot yo'q",
+        btnBuySingle: "Katalogdan Kurs Sotib Olish",
+
+        proRecommended: "TAVSIYA ETILADI",
+        proStatusTitle: "PRO Status",
+        proSub: "Barcha 100+ kurslar va eksklyuziv sertifikatlarga to'liq kirish huquqi",
+        proPrice: "30,000 UZS / oyiga",
+        proF1: "100+ barcha kurslarga cheksiz va tekin kirish",
+        proF2: "Barcha yakunlangan kurslar uchun bepul sertifikat",
+        proF3: "Ustozlarga shaxsiy savol-javob va topshiriq yuborish",
+        proF4: "Profil va Headerda oltin Crown 👑 PRO nishoni",
+        proF5: "To'liq reklamasiz va cheklovlarsiz ta'lim",
+        btnStartPro: "PRO Obunasini Boshlash (30k/oy)",
+
+        // Footer & Modals
+        footerDesc: "Zamonaviy va interaktiv ta'lim platformasi. Bilim va ko'nikmalaringizni biz bilan oshiring.",
+        footerNav: "Navigatsiya",
+        footerCat: "Kategoriyalar",
+        footerContact: "Bog'lanish",
+        cartModalTitle: "Savatcha",
+        cartTotal: "Jami:",
+        cartCheckout: "To'lov qilish (Click / Payme)"
+    },
+    en: {
+        navCatalog: "Courses Catalog",
+        navPricing: "PRO Plans",
+        navTasks: "Homework",
+        navContact: "Contact",
+        proActive: "PRO Active",
+        proSubscribe: "PRO Sub ($2.5/mo)",
+        loginBtn: "Log In",
+        registerBtn: "Create Account",
+
+        heroBadge: "Online EdTech Platform",
+        heroTitle: "Learn Future Professions <span class='text-blue-600 dark:text-blue-400'>With Us</span>!",
+        heroDesc: "Take your career to the next level with 100+ interactive video courses, experienced mentors, and hands-on assignments.",
+        siteRating: "EduFlow rating",
+        siteRatingCount: "based on {n} reviews",
+        siteRatingNone: "No ratings yet",
+        btnExplore: "Explore Courses",
+        btnProHero: "PRO Membership",
+
+        statCourses: "Interactive Courses",
+        statStudents: "Active Students",
+        statMentors: "Expert Mentors",
+        statSuccess: "Success Rate",
+
+        popularCourses: "Popular Courses",
+        popularDesc: "Top-rated tutorials chosen by our students",
+        seeAll: "View All &rarr;",
+
+        cartAdded: "In Cart",
+        cartAdd: "Add to Cart",
+        reviews: "reviews",
+
+        // Pricing Page
+        pricingBadge: "Subscriptions & Plans",
+        pricingTitle: "Unlock Unlimited Knowledge with EduFlow PRO",
+        pricingDesc: "Choose the status that fits you best to get unlimited learning, access to all 100+ courses, and certificates.",
+        freeStatus: "Free Plan",
+        freeBadge: "Starter",
+        freeSub: "For exploring the platform and buying individual courses",
+        freePrice: "0 UZS / forever",
+        freeF1: "Free platform registration",
+        freeF2: "Watch free open lessons",
+        freeF3: "Must buy each course individually",
+        freeF4: "Additional fee for certificates",
+        freeF5: "No direct teacher consultation",
+        btnBuySingle: "Buy Courses from Catalog",
+
+        proRecommended: "RECOMMENDED",
+        proStatusTitle: "PRO Status",
+        proSub: "Full access to all 100+ courses and exclusive certificates",
+        proPrice: "30,000 UZS / month",
+        proF1: "Unlimited free access to all 100+ courses",
+        proF2: "Free official certificate for every course completed",
+        proF3: "Direct Q&A and assignment feedback with instructors",
+        proF4: "Gold Crown 👑 PRO badge in header and profile",
+        proF5: "100% ad-free and distraction-free learning",
+        btnStartPro: "Start PRO Membership",
+
+        // Footer & Modals
+        footerDesc: "Modern interactive learning platform. Enhance your skills and career with us.",
+        footerNav: "Navigation",
+        footerCat: "Categories",
+        footerContact: "Contact Us",
+        cartModalTitle: "Shopping Cart",
+        cartTotal: "Total:",
+        cartCheckout: "Checkout (Click / Payme)"
+    },
+    ru: {
+        navCatalog: "Каталог курсов",
+        navPricing: "PRO Тарифы",
+        navTasks: "Домашние задания",
+        navContact: "Контакты",
+        proActive: "PRO Активен",
+        proSubscribe: "PRO Подписка (30k/мес)",
+        loginBtn: "Войти",
+        registerBtn: "Создать аккаунт",
+
+        heroBadge: "Онлайн EdTech Платформа",
+        heroTitle: "Изучайте профессии будущего <span class='text-blue-600 dark:text-blue-400'>вместе с нами</span>!",
+        heroDesc: "Поднимите свою карьеру на новый уровень с помощью 100+ интерактивных видеокурсов, опытных менторов и практических заданий.",
+        siteRating: "Рейтинг EduFlow",
+        siteRatingCount: "на основе отзывов: {n}",
+        siteRatingNone: "Оценок пока нет",
+        btnExplore: "Смотреть Курсы",
+        btnProHero: "PRO Подписка",
+
+        statCourses: "Интерактивных Курсов",
+        statStudents: "Активных Студентов",
+        statMentors: "Опытных Менторов",
+        statSuccess: "Уровень Успеха",
+
+        popularCourses: "Популярные Курсы",
+        popularDesc: "Самые высокооцененные уроки среди наших студентов",
+        seeAll: "Смотреть все &rarr;",
+
+        cartAdded: "В корзине",
+        cartAdd: "В корзину",
+        reviews: "отзывов",
+
+        // Pricing Page
+        pricingBadge: "Тарифы и Подписки",
+        pricingTitle: "Учитесь без ограничений с EduFlow PRO",
+        pricingDesc: "Выберите подходящий тариф для безлимитного обучения, доступа ко всем 100+ курсам и получения сертификатов.",
+        freeStatus: "Бесплатный Тариф",
+        freeBadge: "Старт",
+        freeSub: "Для знакомства с платформой и покупки отдельных курсов",
+        freePrice: "0 UZS / навсегда",
+        freeF1: "Бесплатная регистрация",
+        freeF2: "Просмотр открытых уроков",
+        freeF3: "Каждый курс покупается отдельно",
+        freeF4: "Платные сертификаты",
+        freeF5: "Нет личного общения с преподавателями",
+        btnBuySingle: "Купить курс из каталога",
+
+        proRecommended: "РЕКОМЕНДУЕМ",
+        proStatusTitle: "PRO Статус",
+        proSub: "Полный доступ ко всем 100+ курсам и эксклюзивным сертификатам",
+        proPrice: "30,000 UZS / месяц",
+        proF1: "Безлимитный доступ ко всем 100+ курсам",
+        proF2: "Бесплатный официальный сертификат за каждый курс",
+        proF3: "Личные консультации и проверка домашних заданий",
+        proF4: "Золотой значок Crown 👑 PRO в профиле и шапке",
+        proF5: "Обучение абсолютно без рекламы",
+        btnStartPro: "Оформить PRO подписку",
+
+        // Footer & Modals
+        footerDesc: "Современная интерактивная образовательная платформа. Развивайте навыки вместе с нами.",
+        footerNav: "Навигация",
+        footerCat: "Категории",
+        footerContact: "Контакты",
+        cartModalTitle: "Корзина",
+        cartTotal: "Итого:",
+        cartCheckout: "Оплатить (Click / Payme)"
+    }
+};

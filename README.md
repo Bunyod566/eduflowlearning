@@ -1,31 +1,45 @@
 # EduFlow
 
-Asosiy sayt bitta fayl: **index.html** (menyu, footer, barcha sahifalar, uz/en/ru tarjima, uslublar va mantiq ichida).
-Ustozlar sayti alohida bitta fayl: **teacher.html**.
-Sahifalar o'rtasida o'tish sahifani qayta yuklamaydi, manzillar `#` bilan boshlanadi:
+Asosiy saytning har bir bo'limi alohida sahifa (HTML fayl). Ustozlar sayti alohida bitta fayl: **teacher.html**.
 
-| Manzil | Sahifa |
-|---|---|
-| `index.html` | Bosh sahifa |
-| `index.html#/catalog` | Kurslar katalogi (`#/catalog/Dizayn` kategoriya bilan) |
-| `index.html#/course/5` | Kurs sahifasi |
-| `index.html#/pricing`, `#/tasks`, `#/profile`, `#/contact` | PRO tariflar, uyga vazifalar, profil, aloqa |
-| `/payment.html?order=...` | To'lovdan qaytgandan keyingi natija (netlify.toml uni index.html ga yo'naltiradi) |
+| Sahifa | Bo'lim | Kodi |
+|---|---|---|
+| `index.html` | Bosh sahifa | `js/home.js`, `js/comments.js` |
+| `catalog.html` | Kurslar katalogi (`catalog.html?c=Dizayn` kategoriya bilan) | `js/catalog.js` |
+| `course.html?id=5` | Kurs sahifasi | `js/course.js`, `js/lessons.js` |
+| `pricing.html` | PRO tariflar | `js/pricing.js` |
+| `tasks.html`, `homework.html?id=5[&task=2]` | Uyga vazifalar | `js/tasks.js`, `js/homework-data.js` |
+| `profile.html` | Profil | `js/profile.js` |
+| `shop.html` | Edu-Shop | `js/shop.js` |
+| `contact.html` | Aloqa | `js/contact.js` |
+| `payment.html?order=...` | To'lovdan qaytgandan keyingi natija | `js/payment.js` |
+
+Har bir sahifa faqat `<body data-page="...">` bilan farq qiladi; qolgan hammasi umumiy fayllarda:
+- `css/style.css`: barcha sahifalar uchun uslublar.
+- `js/head.js`: Tailwind sozlamasi va qorong'i rejim (`<head>` ichida).
+- `js/layout.js`: sarlavha, menyu, footer va modal oynalar. Menyuni o'zgartirish uchun faqat shu faylni tahrirlang.
+- `js/core.js`: sahifalar ro'yxati (`PAGE_FILES`), ilova holati, ballar. `js/app.js`: ishga tushirish, til, sahifani chizish (`renderView`) va bo'limlararo o'tish (`navigateTo`).
+- `js/users.js`: Firestore, foydalanuvchilar va PRO holati. `js/auth.js`: kirish va email kodi. `js/cart.js`: savatcha.
+- `js/translations.js`, `js/i18n.js`: uz / en / ru tarjimalar. `js/courses.js`: kurslar ro'yxati. `js/purchases.js`: sotib olingan kurslar. `js/teacher-courses.js`: ustoz kurslari.
+- Skriptlar har bir sahifada bir xil tartibda ulanadi; tartibni o'zgartirmang (keyingi fayllar oldingilaridagi funksiyalardan foydalanadi).
+- Yangi sahifa qo'shish: mavjud sahifadan nusxa oling, `data-page` ni o'zgartiring, `PAGE_FILES` ga va `renderView` ga qo'shing.
+
+Eski `index.html#/catalog` kabi havolalar ham ishlaydi: bosh sahifa ularni yangi sahifaga yo'naltiradi.
 
 Alohida qolgan fayllar:
-- `404.html`: noto'g'ri manzil yozilganda chiqadigan sahifa (Vercel uni o'zi ko'rsatadi). Sayt ichidagi noto'g'ri bo'lim yoki yo'q kurs uchun `index.html` ham shunday sahifa chiqaradi.
+- `404.html`: noto'g'ri manzil yozilganda chiqadigan sahifa (Netlify uni o'zi ko'rsatadi). Yo'q kurs yoki noto'g'ri eski `#/` havola uchun sayt ichida ham shunday sahifa chiqadi.
 - `manager.html`: menejer paneli (o'quvchilar, ustozlar, adminlar).
 - `teacher.html`: ustozlar sayti (`teacher.html#/teacher-courses`, `#/teacher-edit/ID`, `#/teacher-profile`). Ustozlar uni to'g'ridan-to'g'ri manzil orqali ochadi (asosiy saytda havola yo'q).
 - `admin.html`: admin panel (alohida sayt).
 - `netlify.toml`, `netlify/functions/`: to'lov serveri (Payme, Click, Uzum Bank). Sozlash: `PAYMENTS-SETUP.md`, kalitlar namunasi: `.env.example`.
 
-Eski `catalog.html`, `course.html`, `pricing.html`, `profile.html`, `tasks.html`, `contact.html`, `payment.html`, `app.js`, `layout.js`, `translate.js`, `style.css` kerak emas, o'chirib tashlash mumkin.
+GitHub'ga yuklaganda `css/`, `js/` va `images/` papkalarini ham yuklang: ularsiz sahifalar ishlamaydi.
 
 ## VS Code da ishga tushirish
 1. `File > Open Folder` orqali shu papkani oching.
 2. "Live Server" (Ritwick Dey) ni o'rnating.
 3. `index.html` ustida o'ng tugma > "Open with Live Server".
-(Live Server'da server funksiyalari va `/payment.html` yo'naltirishi ishlamaydi, to'lov demo rejimida bo'ladi.)
+(Live Server'da server funksiyalari ishlamaydi, to'lov demo rejimida bo'ladi.)
 
 ## Netlify
 Server funksiyalari uchun GitHub yoki Netlify CLI orqali yuklang (qarang: `PAYMENTS-SETUP.md`).
@@ -40,7 +54,7 @@ O'quvchi o'z ballarini asosiy saytda ko'radi: sarlavhadagi tanga belgisi va Prof
 
 Firestore kolleksiyalari: `groups`, `points` (kaliti o'quvchi emaili), `pointLog`, `attendance`.
 
-## Uyga vazifalar (`#/tasks`, `#/homework/<kurs id>`)
+## Uyga vazifalar (`tasks.html`, `homework.html?id=<kurs id>`)
 - O'quvchi sotib olgan har bir kurs uchun avval test chiqadi: 8 savol, kamida 6 ta to'g'ri javob kerak. Savollar kurs mavzusiga qarab tanlanadi, variantlar har safar aralashtiriladi.
 - Testdan o'tgach vazifalar ochiladi. Dasturlash kurslarida (Python, Data Science, Full-stack, Flutter) vazifalar VS Code uslubidagi muharrirda yoziladi: "Ishga tushirish" kodni bajaradi, "Tekshirish" sinovlardan o'tkazadi. Barcha sinovlardan o'tsa, vazifa bajarilgan hisoblanadi.
 - Muharrir (Monaco) va Python (Pyodide) internetdan, jsdelivr CDN orqali yuklanadi. Muharrir yuklanmasa, oddiy kod maydoni chiqadi. Kod brauzerning o'zida, alohida Web Worker ichida ishlaydi, shuning uchun cheksiz tsikl sahifani qotirmaydi.
@@ -62,14 +76,14 @@ Firestore kolleksiyalari: `groups`, `points` (kaliti o'quvchi emaili), `pointLog
 - O'quvchini o'chirish: saytga kira olmaydi (ballari saqlanadi). Ustozni ishdan haydash: ustozlar saytida hech narsa qila olmaydi (kurslari saqlanadi). Ikkalasini ham tiklash mumkin. Firebase'dagi kirish akkauntining o'zi server talab qilgani uchun o'chirilmaydi, faqat huquqlari yopiladi.
 
 ## Edu-Shop
-Asosiy saytning sarlavhasida **Edu-Shop** (`index.html#/shop`): o'quvchi ustozlardan olgan ballarini texnika, kitob va sovg'alarga almashtiradi. Buyurtma "kutilmoqda" holatida tushadi va shu ball "band qilingan" bo'ladi. Admin `admin.html` dagi **Edu-Shop buyurtmalari** bo'limida sovg'ani topshirganda **Topshirish** ni bosadi va ball shunda yechiladi (ball tarixida "Edu-Shop: ..." bo'lib ko'rinadi). Rad etilsa, ball qaytadi.
-Mahsulotlar ro'yxati kod ichida (`SHOP_ITEMS`): uni `index.html` va `admin.html` da bir xil o'zgartirish kerak. Firestore kolleksiyasi: `shopOrders`.
+Asosiy saytning sarlavhasida **Edu-Shop** (`shop.html`): o'quvchi ustozlardan olgan ballarini texnika, kitob va sovg'alarga almashtiradi. Buyurtma "kutilmoqda" holatida tushadi va shu ball "band qilingan" bo'ladi. Admin `admin.html` dagi **Edu-Shop buyurtmalari** bo'limida sovg'ani topshirganda **Topshirish** ni bosadi va ball shunda yechiladi (ball tarixida "Edu-Shop: ..." bo'lib ko'rinadi). Rad etilsa, ball qaytadi.
+Mahsulotlar ro'yxati kod ichida (`SHOP_ITEMS`): uni `js/shop.js` va `admin.html` da bir xil o'zgartirish kerak. Firestore kolleksiyasi: `shopOrders`.
 
 ## Ustoz akkauntlarini tasdiqlash
 Yangi ustoz ro'yxatdan o'tganda akkaunti "kutmoqda" holatida bo'ladi: u faqat profilini to'ldira oladi. Admin `admin.html` dagi **Ustozlar** bo'limida tasdiqlaydi, rad etadi yoki bloklaydi (sabab bilan). Tasdiqlangunga qadar ustoz kurs yarata olmaydi, ball bera olmaydi va davomat qila olmaydi; buni Firestore qoidalari ham tekshiradi. Avval ro'yxatdan o'tgan ustozlar ham bir marta tasdiqlanishi kerak.
 
 ## Ustoz kurslarini sotish
-Admin tasdiqlagan ustoz kurslari asosiy saytning katalogida (qidiruv va kategoriya filtri bilan) va kurs sahifasida chiqadi (manzil `#/course/<raqam>`). Birinchi dars bepul, qolganlari sotib olingandan keyin ochiladi. PRO obunaga kirmaydi.
+Admin tasdiqlagan ustoz kurslari asosiy saytning katalogida (qidiruv va kategoriya filtri bilan) va kurs sahifasida chiqadi (manzil `course.html?id=<raqam>`). Birinchi dars bepul, qolganlari sotib olingandan keyin ochiladi. PRO obunaga kirmaydi.
 To'lov hozircha demo karta oynasi orqali: sayt Vercel'da, Netlify server funksiyalari ishlamaydi. Haqiqiy to'lov ulanganda server ustoz kurslarining narxini ham Firestore'dan tekshiradigan qilib yangilanishi kerak; shu vaqtgacha haqiqiy to'lov rejimida ustoz kurslari savatdan olib tashlanishi so'raladi.
 
 ## Ustozlar sayti: sozlash
