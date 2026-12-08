@@ -235,7 +235,7 @@ function hwTopic(course) {
     if (/python|data science|machine|django|pandas/.test(t)) return 'python';
     if (/javascript|\bjs\b|react|node|vue|typescript|frontend/.test(t)) return 'javascript';
     if (/full-?stack|web|dasturlash|programming|backend/.test(t)) return 'python';
-    if (/ui\/ux|ux|figma/.test(t)) return 'uiux';
+    if (/ui\/ux|\bux\b|figma/.test(t)) return 'uiux'; // \b: "buxgalteriya" ichidagi "ux" emas
     if (/grafik|photoshop|illustrator|dizayn|design/.test(t)) return 'graphic';
     if (/smm|marketing|marketing/.test(t)) return 'smm';
     if (/finans|buxgalter|moliya|finance/.test(t)) return 'finance';

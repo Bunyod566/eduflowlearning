@@ -39,8 +39,8 @@ function renderTasks(container) {
         const btn = !passed ? ['Testni boshlash', 'fa-circle-question'] : done < tasks.length ? ['Vazifalarni davom ettirish', 'fa-play'] : ["Ko'rib chiqish", 'fa-eye'];
         return `<div class="${hwCard} p-6 space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="min-w-0"><h3 translate="no" class="text-lg font-bold text-gray-900 dark:text-white">${escapeHtml(c.title)}</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"><span translate="no">${escapeHtml(HW_TOPIC_NAME[topic])}</span>${lang ? ` · <span>kod muharriri</span> <span translate="no">(${HW_LANG_NAME[lang]})</span>` : ''}</p></div>
+                <div class="min-w-0"><h3 class="text-lg font-bold text-gray-900 dark:text-white">${escapeHtml(c.title)}</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"><span>${escapeHtml(HW_TOPIC_NAME[topic])}</span>${lang ? ` · <span>kod muharriri</span> <span>(${HW_LANG_NAME[lang]})</span>` : ''}</p></div>
                 <span class="text-xs font-bold px-3 py-1 rounded-full ${done === tasks.length ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' : 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'}"><span>${done}/${tasks.length}</span> <span>vazifa</span></span>
             </div>
             <div class="flex flex-wrap gap-3">${step(1, 'Test', passed, quizSub, !passed)}${step(2, 'Vazifalar', done === tasks.length, `<span>${done}/${tasks.length}</span> <span>bajarildi</span>${passed ? '' : ' · <span>test topshirilgach ochiladi</span>'}`, passed && done < tasks.length)}</div>
@@ -70,7 +70,7 @@ function renderHomework(container, arg) {
     const st = hwGet(id), passed = st.quiz && st.quiz.passed, tasks = hwTasks(course);
     if (ti !== null && passed && tasks[ti] && tasks[ti].kind === 'code') { renderCodeTask(container, course, ti); return; }
     const back = `<a href="tasks.html" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i><span>Uyga vazifalar</span></a>`;
-    const title = `<h1 translate="no" class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mt-3">${escapeHtml(course.title)}</h1>`;
+    const title = `<h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mt-3">${escapeHtml(course.title)}</h1>`;
     container.innerHTML = `<div class="py-10 max-w-3xl mx-auto">${back}${title}<div id="hw-body" class="mt-6"></div></div>`;
     if (!passed) hwRenderQuiz(course); else hwRenderTaskList(course);
 }
@@ -86,20 +86,20 @@ function hwRenderQuiz(course) {
     const r = S.result;
     const qhtml = S.qs.map((q, qi) => `<fieldset class="${hwCard} p-5">
         <legend class="sr-only">${qi + 1}</legend>
-        <div class="font-semibold text-gray-900 dark:text-white mb-3"><span class="text-blue-600 dark:text-blue-400 mr-1">${qi + 1}.</span><span translate="no">${escapeHtml(q.q)}</span></div>
+        <div class="font-semibold text-gray-900 dark:text-white mb-3"><span class="text-blue-600 dark:text-blue-400 mr-1">${qi + 1}.</span><span>${escapeHtml(q.q)}</span></div>
         <div class="grid sm:grid-cols-2 gap-2">${q.opts.map((o, oi) => {
             const sel = S.ans[qi] === oi;
             let cls = sel ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30' : 'border-gray-200 dark:border-gray-700 hover:border-blue-400';
             if (r) cls = o.ok ? 'border-green-500 bg-green-50 dark:bg-green-900/30' : sel ? 'border-red-500 bg-red-50 dark:bg-red-900/30' : 'border-gray-200 dark:border-gray-700 opacity-70';
             return `<label class="flex items-center gap-3 px-4 py-3 rounded-xl border-2 ${cls} ${r ? '' : 'cursor-pointer'} transition">
                 <input type="radio" name="hwq${qi}" ${sel ? 'checked' : ''} ${r ? 'disabled' : ''} onchange="hwAnswer(${qi}, ${oi})" class="w-4 h-4 accent-blue-600">
-                <span translate="no" class="text-sm text-gray-800 dark:text-gray-200">${escapeHtml(o.t)}</span>
+                <span class="text-sm text-gray-800 dark:text-gray-200">${escapeHtml(o.t)}</span>
                 ${r && o.ok ? '<i class="fa-solid fa-check text-green-600 ml-auto"></i>' : r && sel ? '<i class="fa-solid fa-xmark text-red-600 ml-auto"></i>' : ''}</label>`;
         }).join('')}</div></fieldset>`).join('');
     const answered = Object.keys(S.ans).length;
     let top = `<div class="${hwCard} p-5 mb-5 flex flex-wrap items-center gap-4">
         <span class="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-circle-question text-xl"></i></span>
-        <div class="flex-1 min-w-[12rem]"><div class="font-bold text-gray-900 dark:text-white"><span>1-qadam: test</span> · <span translate="no">${escapeHtml(HW_TOPIC_NAME[hwTopic(course)])}</span></div>
+        <div class="flex-1 min-w-[12rem]"><div class="font-bold text-gray-900 dark:text-white"><span>1-qadam: test</span> · <span>${escapeHtml(HW_TOPIC_NAME[hwTopic(course)])}</span></div>
         <div class="text-sm text-gray-500 dark:text-gray-400"><span>8 ta savol. Vazifalar ochilishi uchun kamida</span> <b>${HW_PASS}</b> <span>ta to'g'ri javob kerak.</span></div></div></div>`;
     if (r) {
         const ok = r.score >= HW_PASS;
@@ -153,8 +153,8 @@ function hwRenderTaskList(course) {
             : `<button onclick="hwToggleWritten(${course.id}, ${i})" class="px-4 py-2 text-sm font-bold rounded-xl border ${isDone ? 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200' : 'border-blue-600 text-blue-600 dark:text-blue-400 hover:bg-blue-600 hover:text-white'}">${isDone ? 'Bekor qilish' : 'Bajarildi deb belgilash'}</button>`;
         return `<div class="${hwCard} p-4 flex flex-col sm:flex-row sm:items-center gap-3">
             <span class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${isDone ? 'bg-green-500 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}">${isDone ? '<i class="fa-solid fa-check"></i>' : i + 1}</span>
-            <div class="flex-1 min-w-0"><h4 class="font-bold text-gray-900 dark:text-white"><span translate="no">${escapeHtml(t.title)}</span></h4>
-            <p translate="no" class="text-sm text-gray-600 dark:text-gray-300 mt-0.5">${escapeHtml(t.desc)}</p></div>
+            <div class="flex-1 min-w-0"><h4 class="font-bold text-gray-900 dark:text-white"><span>${escapeHtml(t.title)}</span></h4>
+            <p class="text-sm text-gray-600 dark:text-gray-300 mt-0.5">${escapeHtml(t.desc)}</p></div>
             <div class="shrink-0">${action}</div></div>`;
     }).join('');
     body.innerHTML = intro + `<div class="space-y-3">${rows}</div>` + (done === tasks.length ? `<div class="mt-6 rounded-2xl p-5 border-2 border-green-500 bg-green-50 dark:bg-green-900/20 text-gray-800 dark:text-gray-100"><i class="fa-solid fa-trophy text-amber-500 mr-2"></i><span>Barcha vazifalar bajarildi. Zo'r!</span></div>` : '');
@@ -203,7 +203,7 @@ function renderCodeTask(container, course, i) {
     container.innerHTML = `<div class="py-6">
         <div class="flex flex-wrap items-center gap-3 mb-4">
             <a href="homework.html?id=${course.id}" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i><span>Vazifalar</span></a>
-            <span translate="no" class="text-sm text-gray-500 dark:text-gray-400 truncate">${escapeHtml(course.title)}</span>
+            <span class="text-sm text-gray-500 dark:text-gray-400 truncate">${escapeHtml(course.title)}</span>
             <span class="ml-auto flex gap-2">${prev ? `<a href="${prev}" class="px-3 py-1.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200" aria-label="Oldingi vazifa"><i class="fa-solid fa-chevron-left"></i></a>` : ''}
             <span class="px-3 py-1.5 text-sm font-semibold text-gray-700 dark:text-gray-200"><span>${i + 1}/${tasks.length}</span></span>
             ${next ? `<a href="${next}" class="px-3 py-1.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200" aria-label="Keyingi vazifa"><i class="fa-solid fa-chevron-right"></i></a>` : ''}</span>
@@ -217,8 +217,8 @@ function renderCodeTask(container, course, i) {
                 <aside class="p-4 text-sm space-y-3 lg:border-r border-[#3c3c3c]" style="background:#252526">
                     <div class="flex items-center gap-2"><div class="text-[11px] font-bold tracking-wide" style="color:#bbbbbb"><span>VAZIFA</span> ${i + 1}</div>
                     <button onclick="hwShowTaskModal()" class="ml-auto text-xs font-semibold hover:underline" style="color:#4fc1ff"><i class="fa-solid fa-circle-info mr-1"></i><span>Vazifani ko'rish</span></button></div>
-                    <h2 translate="no" class="text-base font-bold text-white">${escapeHtml(t.title)}</h2>
-                    <p translate="no" class="leading-relaxed" style="color:#cccccc">${escapeHtml(t.desc)}</p>
+                    <h2 class="text-base font-bold text-white">${escapeHtml(t.title)}</h2>
+                    <p class="leading-relaxed" style="color:#cccccc">${escapeHtml(t.desc)}</p>
                     ${t.html ? `<div><div class="text-[11px] font-bold tracking-wide mb-1" style="color:#bbbbbb"><span translate="no">index.html</span> · <span>SAHIFA KODI (O'ZGARMAYDI)</span></div><pre translate="no" class="text-xs p-3 rounded-md whitespace-pre-wrap" style="background:#1e1e1e;color:#ce9178">${escapeHtml(t.html)}</pre></div>` : ''}
                     <div><div class="text-[11px] font-bold tracking-wide mb-1" style="color:#bbbbbb">MISOL</div><pre translate="no" class="text-xs p-3 rounded-md whitespace-pre-wrap" style="background:#1e1e1e;color:#9cdcfe">${escapeHtml(t.example)}</pre></div>
                     <div id="hw-status" class="text-sm">${st.done[i] ? '<span class="font-semibold" style="color:#89d185"><i class="fa-solid fa-circle-check mr-1"></i><span>Bajarildi</span></span>' : ''}</div>
@@ -295,12 +295,12 @@ function hwShowTaskModal() {
         <div class="px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-700 flex items-center gap-3">
             <span class="w-11 h-11 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-code text-xl"></i></span>
             <div class="min-w-0"><h2 id="hw-task-modal-title" class="text-2xl font-black text-gray-900 dark:text-white">Sening vazifang</h2>
-            <div class="text-sm text-gray-500 dark:text-gray-400"><span>Vazifa</span> ${i + 1}: <span translate="no">${escapeHtml(t.title)}</span></div></div>
+            <div class="text-sm text-gray-500 dark:text-gray-400"><span>Vazifa</span> ${i + 1}: <span>${escapeHtml(t.title)}</span></div></div>
             <button onclick="hwCloseTaskModal()" class="ml-auto self-start text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label="Yopish"><i class="fa-solid fa-xmark text-xl"></i></button>
         </div>
         <div class="px-6 py-5 space-y-4">
             <div><div class="text-xs font-bold tracking-wide text-gray-500 dark:text-gray-400 mb-1">NIMA QILISH KERAK</div>
-            <p translate="no" class="text-gray-800 dark:text-gray-100 leading-relaxed">${escapeHtml(t.desc)}</p></div>
+            <p class="text-gray-800 dark:text-gray-100 leading-relaxed">${escapeHtml(t.desc)}</p></div>
             ${t.example ? `<div><div class="text-xs font-bold tracking-wide text-gray-500 dark:text-gray-400 mb-1">MISOL</div>
             <pre translate="no" class="text-sm p-3 rounded-lg whitespace-pre-wrap bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-700" style="font-family:Consolas,'Courier New',monospace">${escapeHtml(t.example)}</pre></div>` : ''}
             <div><div class="text-xs font-bold tracking-wide text-gray-500 dark:text-gray-400 mb-2">QANDAY BAJARILADI</div>
@@ -330,7 +330,9 @@ function hwSaveDraft() {
 function hwTerm(text, kind) {
     const t = document.getElementById('hw-term'); if (!t) return;
     const color = { ok: '#89d185', err: '#f48771', info: '#858585', head: '#4fc1ff' }[kind] || '#cccccc';
-    const line = document.createElement('div'); line.style.color = color; line.textContent = text;
+    // Tizim xabarlari (kind berilgan) tarjima qilinadi; foydalanuvchi kodi chiqargan matn o'zgarmaydi
+    const msg = kind && window.i18nTr ? window.i18nTr(text) : text;
+    const line = document.createElement('div'); line.style.color = color; line.textContent = msg;
     t.appendChild(line); t.scrollTop = t.scrollHeight;
 }
 function hwClearTerm() { const t = document.getElementById('hw-term'); if (t) t.textContent = ''; }

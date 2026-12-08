@@ -3,6 +3,19 @@
            kurs nomlari, alert/confirm, placeholder) avtomatik tarjima qiladi. */
 (function () {
     const D = [
+        ["Ko'rinish yozganingiz sari yangilanadi. Tayyor bo'lsa, \"Tekshirish\" tugmasini bosing.", "The preview updates as you type. When it's ready, press \"Check\".", "Просмотр обновляется по мере ввода. Когда будет готово, нажмите «Проверить»."],
+        ["Python brauzerning o'zida ishlaydi. Birinchi ishga tushirishda u bir necha soniya yuklanadi.", "Python runs right in the browser. On the first run it takes a few seconds to load.", "Python работает прямо в браузере. При первом запуске он загружается несколько секунд."],
+        ["Kod brauzerning o'zida ishlaydi.", "The code runs right in the browser.", "Код выполняется прямо в браузере."],
+        ["Ko'rinish yangilandi.", "Preview updated.", "Просмотр обновлён."],
+        ["Sahifani o'qib bo'lmadi. Qayta urinib ko'ring.", "Could not read the page. Please try again.", "Не удалось прочитать страницу. Попробуйте ещё раз."],
+        ["— Sinovlar —", "— Tests —", "— Проверки —"],
+        ["Python yuklanmoqda (faqat birinchi marta, internet tezligiga qarab 5-30 soniya)...", "Loading Python (first time only, 5-30 seconds depending on your internet speed)...", "Загрузка Python (только в первый раз, 5-30 секунд в зависимости от скорости интернета)..."],
+        ["Vaqt tugadi: kod juda uzoq ishladi (cheksiz tsikl bo'lishi mumkin).", "Time is up: the code ran too long (it may be an infinite loop).", "Время вышло: код работал слишком долго (возможно, бесконечный цикл)."],
+        ["Python yuklanmadi. Internet aloqasini tekshirib, qayta urinib ko'ring.", "Python failed to load. Check your internet connection and try again.", "Python не загрузился. Проверьте подключение к интернету и попробуйте снова."],
+        ["Tekshiruv o'tmadi: avval xatoni tuzating.", "Check failed: fix the error first.", "Проверка не пройдена: сначала исправьте ошибку."],
+        ["(chiqish yo'q)", "(no output)", "(нет вывода)"],
+        ["a + undosh · an + unli · the + aniq narsa", "a + consonant · an + vowel · the + specific thing", "a + согласный · an + гласный · the + конкретный предмет"],
+        ["___ mesa (stol, ayol jinsi)", "___ mesa (table, feminine)", "___ mesa (стол, женский род)"],
         ["HTML asoslari: birinchi veb-sahifa", "HTML Basics: Your First Web Page", "Основы HTML: первая веб-страница"],
         ["CSS: zamonaviy dizayn, Flexbox va Grid", "CSS: Modern Styling, Flexbox and Grid", "CSS: современный дизайн, Flexbox и Grid"],
         ["JavaScript: noldan dasturlash", "JavaScript: Programming from Scratch", "JavaScript: программирование с нуля"],
@@ -28,6 +41,7 @@
         ["Har bir kurs bo'yicha avval test, keyin vazifalar. Dasturlash kurslarida vazifalar kod muharririda bajariladi.", "For each course: first a test, then tasks. In programming courses, tasks are done in a code editor.", "Для каждого курса: сначала тест, затем задания. В курсах программирования задания выполняются в редакторе кода."],
         ["Hozircha uyga vazifa yo'q", "No homework yet", "Домашних заданий пока нет"],
         ["Kursni sotib olganingizdan keyin uning testi va vazifalari shu yerda chiqadi.", "After you buy a course, its test and tasks will appear here.", "После покупки курса здесь появятся его тест и задания."],
+        ["Qorong'i rejim", "Dark mode", "Тёмная тема"],
         ["kod muharriri", "code editor", "редактор кода"],
         ["vazifa", "tasks", "заданий"],
         ["Test", "Test", "Тест"],
@@ -370,6 +384,7 @@
         ["Video havolasi noto'g'ri. https:// bilan boshlanadigan havola kiriting.", "Invalid video link. Enter a link starting with https://.", "Неверная ссылка на видео. Введите ссылку, начинающуюся с https://."]
     ];
 
+    if (Array.isArray(window.I18N_EXTRA)) D.push(...window.I18N_EXTRA); // js/i18n-content.js: dars va vazifa matnlari
     const norm = s => s.replace(/\s+/g, ' ').trim();
     const MAP = new Map();
     D.forEach(([u, e, r, uo]) => MAP.set(norm(u), { uz: uo, en: e, ru: r }));
@@ -394,6 +409,15 @@
         { re: /^Muddati: (\d+) kun qoldi$/, en: m => `Due: ${m[1]} days left`, ru: m => `Срок: осталось ${m[1]} дн.` },
         { re: /^Kurs videosi(.*)$/, en: m => `Course video${m[1]}`, ru: m => `Видео курса${m[1]}` },
         { re: /^(.+) #(\d+)$/, en: m => MAP.has(m[1]) ? `${MAP.get(m[1]).en} #${m[2]}` : null, ru: m => MAP.has(m[1]) ? `${MAP.get(m[1]).ru} #${m[2]}` : null },
+        // video-darslardagi so'z tarjimasi: "— salom"
+        { re: /^— (.+)$/, en: m => MAP.has(m[1]) ? `— ${MAP.get(m[1]).en}` : null, ru: m => MAP.has(m[1]) ? `— ${MAP.get(m[1]).ru}` : null },
+        // uyga vazifa terminali
+        { re: /^(\d+)\/(\d+) ta sinovdan o'tdi\. Kodni tuzatib, qayta tekshiring\.$/, en: m => `${m[1]}/${m[2]} tests passed. Fix the code and check again.`, ru: m => `Пройдено проверок: ${m[1]}/${m[2]}. Исправьте код и проверьте снова.` },
+        { re: /^Barcha (\d+) ta sinovdan o'tdi! Vazifa bajarildi\.$/, en: m => `All ${m[1]} tests passed! Task completed.`, ru: m => `Все проверки (${m[1]}) пройдены! Задание выполнено.` },
+        { re: /^\$ tekshiruv (.+)$/, en: m => `$ check ${m[1]}`, ru: m => `$ проверка ${m[1]}` },
+        { re: /^(\$ .+?)\s+# tekshiruv$/, en: m => `${m[1]}   # check`, ru: m => `${m[1]}   # проверка` },
+        { re: /^([✓✗] [\s\S]+?) \(kutilgan:([\s\S]*)\)$/, en: m => `${m[1]}   (expected: ${m[2]})`, ru: m => `${m[1]}   (ожидалось: ${m[2]})` },
+        { re: /^([✓✗]) (.+)$/, en: m => MAP.has(m[2]) ? `${m[1]} ${MAP.get(m[2]).en}` : null, ru: m => MAP.has(m[2]) ? `${m[1]} ${MAP.get(m[2]).ru}` : null },
         // alert / confirm
         { re: /^"(.*)" foydalanuvchini o'chirmoqchimisiz\?$/, en: m => `Delete user "${m[1]}"?`, ru: m => `Удалить пользователя «${m[1]}»?` },
         { re: /^Import tugadi: (\d+) ta yangi, (\d+) ta yangilandi\.$/, en: m => `Import finished: ${m[1]} new, ${m[2]} updated.`, ru: m => `Импорт завершён: новых — ${m[1]}, обновлено — ${m[2]}.` },
@@ -501,6 +525,8 @@
     window.changeLanguage = function (lang) { _change(lang); applyAll(); };
 
     window.applyI18nAll = applyAll;
+    // Matnni joriy (yoki berilgan) tilga o'girish; tarjimasi bo'lmasa o'zini qaytaradi
+    window.i18nTr = (s, lang) => { const t = tr(String(s), lang || L()); return t !== null ? t : String(s); };
     applyAll();
     document.addEventListener('DOMContentLoaded', applyAll);
     window.addEventListener('load', applyAll);

@@ -231,7 +231,7 @@ window.pageTitle = function (l) {
     if (!t) return null;
     if (PAGE_VIEW === 'details') {
         const c = coursesList.find(x => x.id == selectedCourseId);
-        return c ? c.title + ' - EduFlow' : null;
+        return c ? (window.i18nTr ? window.i18nTr(c.title, l) : c.title) + ' - EduFlow' : null;
     }
     if (PAGE_VIEW === 'payment') return (payText[l] || payText.uz).resultTitle + ' - EduFlow';
     const map = { catalog: t.navCatalog, pricing: t.navPricing, tasks: t.navTasks, contact: t.navContact, shop: 'Edu-Shop', notfound: '404', homework: t.navTasks };
