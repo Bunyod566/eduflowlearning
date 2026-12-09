@@ -176,7 +176,9 @@ HW_QUIZ.css = [
     ["Flexbox'da elementlarni gorizontal bo'yicha tekislovchi xususiyat qaysi?", ["justify-content", "align-items", "vertical-align", "line-height"], 0],
     ["Grid'da 3 ta teng ustun qanday yaratiladi?", ["grid-template-columns: repeat(3, 1fr)", "grid-columns: 3", "columns: 3 equal", "display: 3-grid"], 0],
 ];
-const _hwTxt = el => (el && el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+// Chegara qalinligi ekran masshtabida (Windows 125% va h.k.) jismoniy pikselga yaxlitlanadi: 2px -> "1.6px"
+const _hwPx = v => Math.round(parseFloat(v) || 0);
+const _hwTxt = el =>(el && el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
 const HW_HTML_START = note => `<!DOCTYPE html>\n<html lang="uz">\n<head>\n  <meta charset="UTF-8">\n  <title>Mening sahifam</title>\n</head>\n<body>\n  <!-- ${note} -->\n\n</body>\n</html>\n`;
 // checks: [tekshiruv nomi, (document, style) => true/false]; style(sel) — elementning hisoblangan CSS uslubi
 HW_CODE.html = [
@@ -211,7 +213,7 @@ HW_CODE.css = [
     { title: "Box model: karta", desc: ".karta: ichki chekinish (padding) 20px, 2px qalinlikdagi chegara (border), burchaklari 12px yumaloq (border-radius), tashqi chekinish (margin) 30px bo'lsin.",
       html: "<div class=\"karta\">\n  <h3>Python kursi</h3>\n  <p>Noldan boshlab o'rganing.</p>\n</div>", example: ".karta {\n  border: 2px solid #2563eb;\n}",
       starter: ".karta {\n  \n}\n",
-      checks: [["padding 20px", (d, s) => ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].every(k => s('.karta')[k] === '20px')], ["2px chegara", (d, s) => s('.karta').borderTopWidth === '2px' && s('.karta').borderTopStyle !== 'none'], ["Burchaklar 12px", (d, s) => s('.karta').borderTopLeftRadius === '12px'], ["margin 30px", (d, s) => ['marginTop', 'marginLeft'].every(k => s('.karta')[k] === '30px')]] },
+      checks: [["padding 20px", (d, s) => ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].every(k => s('.karta')[k] === '20px')], ["2px chegara", (d, s) => _hwPx(s('.karta').borderTopWidth) === 2 && s('.karta').borderTopStyle !== 'none'], ["Burchaklar 12px", (d, s) => s('.karta').borderTopLeftRadius === '12px'], ["margin 30px", (d, s) => ['marginTop', 'marginLeft'].every(k => s('.karta')[k] === '30px')]] },
     { title: "Tugma", desc: ".tugma: fon rangi ko'k (#2563eb), matni oq (white), chegarasiz (border: none), padding 12px 24px, burchaklari 8px.",
       html: "<button class=\"tugma\">Kursga yozilish</button>", example: ".tugma {\n  padding: 12px 24px;\n}",
       starter: ".tugma {\n  \n}\n",
